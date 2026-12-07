@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>JTMBC</title>
+  <style>
+    :root {
+      --bg: #f6f7fa;
+      --surface: #ffffff;
+      --surface-2: #eef0f5;
+      --ink: #111318;
+      --ink-2: #4b5263;
+      --ink-3: #7d8597;
+      --line: #e2e5ed;
+      --brand-blue: #2347f5;
+      --brand-purple: #9d30c8;
+      --brand-orange: #ff5a1f;
+      --brand-red: #ff1728;
+      --grad: linear-gradient(90deg, #2347f5 0%, #9d30c8 45%, #ff5a1f 80%, #ff1728 100%);
+      --shadow: 0 2px 10px rgba(17, 19, 24, 0.05);
+      --radius: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c0e13;
+        --surface: #151821;
+        --surface-2: #1e2330;
+        --ink: #f3f5f8;
+        --ink-2: #b4bccb;
+        --ink-3: #7c8599;
+        --line: #272c3b;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+
+    /* Top Brand Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-accent {
+      height: 3px;
+      background: var(--grad);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo-wrap {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .logo-wrap img {
+      height: 24px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-date {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-write {
+      border: none;
+      background: var(--grad);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 8px rgba(157, 48, 200, 0.25);
+    }
+
+    .btn-write:active {
+      transform: scale(0.97);
+    }
+
+    /* Breaking Ticker */
+    .ticker-bar {
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 13px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .ticker-bar {
+        background: #1a1e29;
+        border-bottom: 1px solid var(--line);
+      }
+    }
+
+    .ticker-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ticker-badge {
+      background: var(--brand-red);
+      color: #ffffff;
+      font-family: "Do Hyeon", "Pretendard", sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .ticker-text {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Category Tabs */
+    .cats-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cats {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      min-width: 0;
+    }
+
+    .cats::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-chip {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .cat-chip.active {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    @media (min-width: 820px) {
+      .container {
+        grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+        align-items: start;
+        padding: 22px 20px;
+        gap: 22px;
+      }
+    }
+
+    /* Lead Headline */
+    .lead-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lead-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--grad);
+    }
+
+    .tag-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--surface-2);
+      color: var(--ink-2);
+    }
+
+    .badge.breaking {
+      background: rgba(255, 23, 40, 0.12);
+      color: var(--brand-red);
+    }
+
+    .badge.exclusive {
+      background: rgba(35, 71, 245, 0.12);
+      color: var(--brand-blue);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .badge.exclusive {
+        background: rgba(96, 128, 255, 0.18);
+        color: #8aa4ff;
+      }
+    }
+
+    .lead-title {
+      font-family: "Do Hyeon", "Pretendard", sans-serif;
+      font-size: 22px;
+      line-height: 1.3;
+      margin: 0 0 10px 0;
+      letter-spacing: -0.01em;
+    }
+
+    .lead-summary {
+      margin: 0 0 14px 0;
+      font-size: 14px;
+      color: var(--ink-2);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .meta-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-3);
+      gap: 8px;
+    }
+
+    /* Article List */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 6px 0 10px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .article-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .article-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .article-item:active {
+      background: var(--surface-2);
+    }
+
+    .article-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin: 0 0 6px 0;
+    }
+
+    .article-excerpt {
+      font-size: 13px;
+      color: var(--ink-2);
+      margin: 0 0 10px 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Sidebar Desk Panel */
+    .desk-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .desk-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+
+    .desk-tip {
+      font-size: 12.5px;
+      color: var(--ink-2);
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 10px 12px;
+      line-height: 1.5;
+    }
+
+    .prompt-link {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Empty state */
+    .empty-box {
+      background: var(--surface);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      padding: 36px 16px;
+      text-align: center;
+      color: var(--ink-3);
+      font-size: 14px;
+    }
+
+    /* Modals (Reader & Editor) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(10, 12, 18, 0.6);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 680px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 92vh;
+      background: var(--surface);
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    @media (min-width: 680px) {
+      .modal-sheet {
+        border-radius: 18px;
+      }
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-header-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .btn-close {
+      border: none;
+      background: var(--surface-2);
+      color: var(--ink);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+
+    /* Reader Article */
+    .reader-title {
+      font-family: "Do Hyeon", "Pretendard", sans-serif;
+      font-size: 23px;
+      line-height: 1.32;
+      margin: 0 0 10px;
+    }
+
+    .reader-meta {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .reader-content {
+      font-size: 15.5px;
+      line-height: 1.75;
+      color: var(--ink);
+      white-space: pre-wrap;
+      margin-bottom: 22px;
+    }
+
+    .reader-media {
+      margin-bottom: 18px;
+    }
+
+    .reader-media img {
+      width: 100%;
+      max-height: 520px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      display: block;
+    }
+
+    .media-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+
+    .pdf-box {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .pdf-frame {
+      width: 100%;
+      height: 360px;
+      border: none;
+      display: block;
+      background: #ffffff;
+    }
+
+    .pdf-footer {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--line);
+    }
+
+    .pdf-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      word-break: break-all;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      background: var(--grad);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .card-thumb {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border: 1px solid var(--line);
+      display: block;
+    }
+
+    .badge.media {
+      background: rgba(35, 71, 245, 0.1);
+      color: var(--brand-blue);
+    }
+
+    .upload-box {
+      border: 1.5px dashed var(--line);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .upload-box input[type="file"] {
+      width: 100%;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    .upload-hint {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-top: 6px;
+    }
+
+    .upload-preview {
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+
+    .upload-preview.show {
+      display: flex;
+    }
+
+    .upload-preview img {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .form-error {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(255, 23, 40, 0.08);
+      border: 1px solid rgba(255, 23, 40, 0.25);
+      color: var(--brand-red);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .form-error.show {
+      display: block;
+    }
+
+    .reader-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .btn-outline {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      border: 1px solid rgba(255, 23, 40, 0.3);
+      background: rgba(255, 23, 40, 0.08);
+      color: var(--brand-red);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    /* Form */
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+      margin-bottom: 6px;
+    }
+
+    .field input[type="text"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .field textarea {
+      min-height: 140px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .check-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      width: 100%;
+      border: none;
+      background: var(--grad);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 13px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .confirm-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(255, 23, 40, 0.08);
+      border: 1px solid rgba(255, 23, 40, 0.25);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .confirm-box.show {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-accent"></div>
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo-wrap">
+          <img src="logo.jpg" alt="JTMBC" />
+        </div>
+        <div class="brand-meta">
+          <span class="brand-date" id="todayLabel">JTMBC 디지털 뉴스룸</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn-outline" id="authBtn" type="button" style="padding:7px 11px; font-size:12px; border-radius:999px;">🔑 기자</button>
+        <button class="btn-write" id="openWriteBtn" type="button" style="display:none;">+ 기사 쓰기</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ticker-bar">
+    <div class="ticker-inner">
+      <span class="ticker-badge">속보</span>
+      <div class="ticker-text" id="tickerText">JTMBC 공식 뉴스룸이 문을 열었습니다.</div>
+    </div>
+  </div>
+
+  <nav class="cats-wrap">
+    <div class="cats" id="catTabs"></div>
+  </nav>
+
+  <main class="container">
+    <section class="main-col">
+      <div id="leadContainer"></div>
+      <div class="section-head">
+        <h2 class="section-title" id="listTitle">최신 기사</h2>
+      </div>
+      <div class="article-list" id="articleList"></div>
+    </section>
+
+    <aside class="desk-panel">
+      <div class="section-title">📰 JTMBC 데스크</div>
+      <div class="desk-stats">
+        <div class="stat-box">
+          <div class="stat-num" id="statTotal">0</div>
+          <div class="stat-label">전체 기사</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statBreaking">0</div>
+          <div class="stat-label">속보·단독</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statLikes">0</div>
+          <div class="stat-label">공감 수</div>
+        </div>
+      </div>
+      <div class="desk-tip" id="deskTip">
+        현재 <strong>읽기 전용</strong> 상태예요. 기사를 올리거나 수정하려면 위 <strong>🔑 기자</strong> 버튼을 눌러 편집국 비밀번호를 입력해 주세요.
+      </div>
+      <div id="deskEditorControls" style="display:none; flex-direction:column; gap:8px;">
+        <button class="btn-outline" id="changePinBtn" type="button" style="width:100%;">🔐 편집국 비밀번호 변경</button>
+        <button class="btn-outline" id="lockBtn" type="button" style="width:100%;">🔒 편집 잠금 (읽기 모드로)</button>
+      </div>
+      <a class="prompt-link" id="deskPromptLink" style="display:none;" href="prompt:JTMBC에 올릴 새 기사 초안 하나 써 줘">✍️ 피클에게 기사 초안 부탁하기</a>
+    </aside>
+  </main>
+
+  <!-- Reader Modal -->
+  <div class="modal-backdrop" id="readerModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-header-title" id="readerCat">기사</span>
+        <button class="btn-close" id="closeReaderBtn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tag-row" id="readerTags"></div>
+        <h1 class="reader-title" id="readerTitle"></h1>
+        <div class="reader-meta">
+          <span id="readerReporter"></span>
+          <span id="readerTime"></span>
+        </div>
+        <div class="reader-media" id="readerMedia"></div>
+        <div class="reader-content" id="readerContent"></div>
+        <div class="reader-actions">
+          <button class="btn-outline" id="likeBtn" type="button">❤️ 공감 <span id="likeCount">0</span></button>
+          <button class="btn-outline" id="editBtn" type="button" style="display:none;">수정</button>
+          <button class="btn-danger" id="askDeleteBtn" type="button" style="display:none;">삭제</button>
+        </div>
+        <div class="confirm-box" id="deleteConfirmBox">
+          <span>이 기사를 정말 삭제할까요?</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-outline" id="cancelDeleteBtn" type="button">취소</button>
+            <button class="btn-danger" id="confirmDeleteBtn" type="button">삭제 확인</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-header-title" id="authHeading">🔑 JTMBC 기자 인증</span>
+        <button class="btn-close" id="closeAuthBtn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="authForm">
+          <div class="field">
+            <label for="inputPin" id="authLabel">편집국 비밀번호</label>
+            <input type="text" id="inputPin" inputmode="text" autocomplete="off" placeholder="비밀번호 입력" required />
+          </div>
+          <div class="form-error" id="authError"></div>
+          <button class="btn-submit" type="submit" id="authSubmitBtn">인증하고 편집 열기</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Editor Modal -->
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-header-title" id="editorHeading">새 기사 작성</span>
+        <button class="btn-close" id="closeEditorBtn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="articleForm">
+          <input type="hidden" id="editId" value="" />
+          <div class="field">
+            <label for="inputTitle">기사 제목</label>
+            <input type="text" id="inputTitle" placeholder="예: [단독] JTMBC 디지털 뉴스룸 전격 오픈" required />
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="inputCat">카테고리</label>
+              <select id="inputCat">
+                <option value="속보">속보</option>
+                <option value="신문 지면">신문 지면</option>
+                <option value="정치">정치</option>
+                <option value="경제">경제</option>
+                <option value="사회">사회</option>
+                <option value="문화·연예">문화·연예</option>
+                <option value="스포츠">스포츠</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inputReporter">기자</label>
+              <input type="text" id="inputReporter" value="JTMBC 기자" required />
+            </div>
+          </div>
+          <label class="check-line">
+            <input type="checkbox" id="inputBreaking" />
+            <span>상단 속보 티커 및 주요 헤드라인으로 띄우기</span>
+          </label>
+          <div class="field">
+            <label for="inputFile">신문 PDF · 이미지 첨부 (선택)</label>
+            <div class="upload-box">
+              <input type="file" id="inputFile" accept="image/*,application/pdf,.pdf" />
+              <div class="upload-hint">신문 PDF 파일이나 사진·이미지를 올리면 기사에 함께 실립니다.</div>
+              <div class="upload-preview" id="uploadPreview">
+                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                  <img id="uploadThumb" src="" alt="" style="display:none;" />
+                  <span id="uploadName" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+                </div>
+                <button class="btn-outline" id="clearFileBtn" type="button" style="padding:5px 10px; font-size:12px;">제거</button>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="inputBody">본문</label>
+            <textarea id="inputBody" placeholder="기사 내용을 입력하세요... (파일만 올릴 땐 한 줄 메모만 써도 돼요)" required></textarea>
+          </div>
+          <div class="form-error" id="formError"></div>
+          <button class="btn-submit" type="submit">JTMBC에 발행하기</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PREFIX = "jtmbc_art_";
+    const MEDIA_PREFIX = "jtmbc_media_";
+    const DEL_PREFIX = "jtmbc_del_";
+    const LIKE_PREFIX = "jtmbc_like_";
+    const PIN_KEY = "jtmbc_editor_pin";
+    const UNLOCK_SESSION_KEY = "jtmbc_editor_unlocked";
+    const DEFAULT_PIN = "1234";
+    const CATEGORIES = ["전체", "속보", "신문 지면", "정치", "경제", "사회", "문화·연예", "스포츠"];
+
+    function getEditorPin() {
+      return localStorage.getItem(PIN_KEY) || DEFAULT_PIN;
+    }
+
+    function isUnlocked() {
+      return sessionStorage.getItem(UNLOCK_SESSION_KEY) === "1";
+    }
+
+    function applyAuthUI() {
+      const unlocked = isUnlocked();
+      document.getElementById("openWriteBtn").style.display = unlocked ? "inline-flex" : "none";
+      const authBtn = document.getElementById("authBtn");
+      authBtn.textContent = unlocked ? "🔓 기자됨" : "🔑 기자";
+      document.getElementById("deskEditorControls").style.display = unlocked ? "flex" : "none";
+      document.getElementById("deskPromptLink").style.display = unlocked ? "block" : "none";
+      document.getElementById("deskTip").innerHTML = unlocked
+        ? "<strong>기자 편집 모드</strong>가 켜져 있어요. 기사를 쓰거나 PDF·이미지를 올릴 수 있습니다."
+        : "현재 <strong>읽기 전용</strong> 상태예요. 기사를 올리거나 수정하려면 위 <strong>🔑 기자</strong> 버튼을 눌러 비밀번호를 입력해 주세요.";
+      document.getElementById("editBtn").style.display = unlocked ? "inline-block" : "none";
+      document.getElementById("askDeleteBtn").style.display = unlocked ? "inline-block" : "none";
+    }
+
+    const DEFAULT_ARTICLES = [
+      {
+        id: "seed1",
+        title: "[창간호] 새로운 언론 'JTMBC' 공식 출범… \"빠르고 날카로운 시선으로\"",
+        category: "속보",
+        reporter: "JTMBC 편집국장",
+        breaking: true,
+        createdAt: "2026-12-07 08:00",
+        body: "독립 미디어 JTMBC가 오늘 공식 디지털 뉴스룸을 열었습니다.\n\nJTMBC는 복잡한 이슈를 한눈에 들어오게 정리하고, 현장의 목소리를 가장 빠르게 전달하는 것을 목표로 합니다.\n\n오른쪽 위 '+ 기사 쓰기' 버튼을 누르면 언제든 새 기사를 발행하고 헤드라인을 바꿀 수 있습니다."
+      },
+      {
+        id: "seed2",
+        title: "부산 해운대 겨울 바다 산책객 늘어… 맑은 아침 공기 속 활기",
+        category: "사회",
+        reporter: "JTMBC 기자",
+        breaking: false,
+        createdAt: "2026-12-07 07:45",
+        body: "12월 첫째 주 월요일 아침, 부산 해운대 해변 일대가 맑고 쾌청한 날씨 속에 산책객들로 활기를 띠고 있습니다.\n\n출근길 시민들은 두꺼운 외투를 여미면서도 모처럼 맑은 하늘을 반기는 모습입니다."
+      },
+      {
+        id: "seed3",
+        title: "모바일 퍼스트 뉴스룸 시대… 1인 미디어의 새로운 실험",
+        category: "경제",
+        reporter: "JTMBC 디지털팀",
+        breaking: false,
+        createdAt: "2026-12-07 07:10",
+        body: "스마트폰 화면에 최적화된 1인 미디어와 미니 뉴스룸이 주목받고 있습니다.\n\nJTMBC 역시 불필요한 광고 없이 기사 본질에만 집중하는 깔끔한 지면 구성을 선보이며 독자와의 접점을 넓혀 갈 계획입니다."
+      }
+    ];
+
+    let currentCat = "전체";
+    let activeArticleId = null;
+
+    function getAllArticles() {
+      const map = new Map();
+      DEFAULT_ARTICLES.forEach(a => {
+        if (!localStorage.getItem(DEL_PREFIX + a.id)) {
+          map.set(a.id, { ...a });
+        }
+      });
+
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(PREFIX)) {
+          try {
+            const parsed = JSON.parse(localStorage.getItem(key));
+            if (parsed && parsed.id && !localStorage.getItem(DEL_PREFIX + parsed.id)) {
+              map.set(parsed.id, parsed);
+            }
+          } catch (_) {}
+        }
+      }
+
+      return Array.from(map.values()).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+    }
+
+    function getLikes(id) {
+      const val = parseInt(localStorage.getItem(LIKE_PREFIX + id) || "0", 10);
+      return Number.isNaN(val) ? 0 : val;
+    }
+
+    function getMedia(id) {
+      try {
+        const raw = localStorage.getItem(MEDIA_PREFIX + id);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function mediaBadgeHtml(media) {
+      if (!media) return "";
+      return media.type === "pdf"
+        ? '<span class="badge media">📰 PDF</span>'
+        : '<span class="badge media">🖼️ 이미지</span>';
+    }
+
+    function formatNow() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function renderDate() {
+      const d = new Date();
+      const days = ["일", "월", "화", "수", "목", "금", "토"];
+      document.getElementById("todayLabel").textContent =
+        `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")} (${days[d.getDay()]}) · 디지털 뉴스룸`;
+    }
+
+    function renderTabs() {
+      const wrap = document.getElementById("catTabs");
+      wrap.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cat-chip" + (cat === currentCat ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          currentCat = cat;
+          render();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function render() {
+      applyAuthUI();
+      renderTabs();
+      const all = getAllArticles();
+      const filtered = currentCat === "전체" ? all : all.filter(a => a.category === currentCat);
+
+      // Ticker
+      const breakingItem = all.find(a => a.breaking) || all[0];
+      const tickerEl = document.getElementById("tickerText");
+      if (breakingItem) {
+        tickerEl.textContent = breakingItem.title;
+        tickerEl.onclick = () => openReader(breakingItem.id);
+      } else {
+        tickerEl.textContent = "등록된 속보가 없습니다. 새 기사를 작성해 보세요.";
+        tickerEl.onclick = null;
+      }
+
+      // Stats
+      document.getElementById("statTotal").textContent = all.length;
+      document.getElementById("statBreaking").textContent = all.filter(a => a.breaking).length;
+      const totalLikes = all.reduce((sum, a) => sum + getLikes(a.id), 0);
+      document.getElementById("statLikes").textContent = totalLikes;
+
+      // Lead & List
+      const leadBox = document.getElementById("leadContainer");
+      const listBox = document.getElementById("articleList");
+      leadBox.innerHTML = "";
+      listBox.innerHTML = "";
+
+      if (filtered.length === 0) {
+        listBox.innerHTML = `<div class="empty-box">이 카테고리에 아직 기사가 없어요.<br/>오른쪽 위 <strong>+ 기사 쓰기</strong>로 첫 기사를 올려 보세요!</div>`;
+        return;
+      }
+
+      const lead = filtered.find(a => a.breaking) || filtered[0];
+      const rest = filtered.filter(a => a.id !== lead.id);
+      const leadMedia = getMedia(lead.id);
+
+      const leadEl = document.createElement("article");
+      leadEl.className = "lead-card";
+      leadEl.onclick = () => openReader(lead.id);
+      leadEl.innerHTML = `
+        <div class="tag-row">
+          ${lead.breaking ? '<span class="badge breaking">속보</span>' : ''}
+          <span class="badge">${escapeHtml(lead.category)}</span>
+          ${mediaBadgeHtml(leadMedia)}
+        </div>
+        ${leadMedia && leadMedia.type === "image" ? `<img class="card-thumb" src="${leadMedia.dataUrl}" alt="" />` : ''}
+        <h1 class="lead-title">${escapeHtml(lead.title)}</h1>
+        <p class="lead-summary">${escapeHtml(lead.body)}</p>
+        <div class="meta-line">
+          <span>${escapeHtml(lead.reporter)} · ${escapeHtml(lead.createdAt)}</span>
+          <span>❤️ ${getLikes(lead.id)}</span>
+        </div>
+      `;
+      leadBox.appendChild(leadEl);
+
+      document.getElementById("listTitle").textContent =
+        currentCat === "전체" ? "최신 기사" : `${currentCat} 기사`;
+
+      if (rest.length === 0) {
+        listBox.innerHTML = `<div class="empty-box">더 많은 기사를 작성하면 여기에 차곡차곡 쌓여요.</div>`;
+        return;
+      }
+
+      rest.forEach(art => {
+        const m = getMedia(art.id);
+        const el = document.createElement("article");
+        el.className = "article-item";
+        el.onclick = () => openReader(art.id);
+        el.innerHTML = `
+          <div class="tag-row">
+            ${art.breaking ? '<span class="badge breaking">속보</span>' : ''}
+            <span class="badge">${escapeHtml(art.category)}</span>
+            ${mediaBadgeHtml(m)}
+          </div>
+          ${m && m.type === "image" ? `<img class="card-thumb" src="${m.dataUrl}" alt="" />` : ''}
+          <h3 class="article-title">${escapeHtml(art.title)}</h3>
+          <p class="article-excerpt">${escapeHtml(art.body)}</p>
+          <div class="meta-line">
+            <span>${escapeHtml(art.reporter)} · ${escapeHtml(art.createdAt)}</span>
+            <span>❤️ ${getLikes(art.id)}</span>
+          </div>
+        `;
+        listBox.appendChild(el);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let pendingMedia = null;
+    let activeBlobUrl = null;
+
+    function openReader(id) {
+      const art = getAllArticles().find(a => a.id === id);
+      if (!art) return;
+      activeArticleId = id;
+      const media = getMedia(id);
+      document.getElementById("readerCat").textContent = `JTMBC · ${art.category}`;
+      document.getElementById("readerTags").innerHTML =
+        (art.breaking ? '<span class="badge breaking">속보</span>' : '') +
+        `<span class="badge">${escapeHtml(art.category)}</span>` +
+        mediaBadgeHtml(media);
+      document.getElementById("readerTitle").textContent = art.title;
+      document.getElementById("readerReporter").textContent = art.reporter;
+      document.getElementById("readerTime").textContent = art.createdAt;
+
+      const mediaBox = document.getElementById("readerMedia");
+      mediaBox.innerHTML = "";
+      if (activeBlobUrl) {
+        URL.revokeObjectURL(activeBlobUrl);
+        activeBlobUrl = null;
+      }
+      if (media && media.dataUrl) {
+        if (media.type === "image") {
+          mediaBox.innerHTML = `
+            <img src="${media.dataUrl}" alt="${escapeHtml(media.name || '기사 이미지')}" />
+            <div class="media-bar">
+              <span>${escapeHtml(media.name || '첨부 이미지')}</span>
+              <a class="btn-outline" style="text-decoration:none; padding:5px 10px; font-size:12px;" href="${media.dataUrl}" download="${escapeHtml(media.name || 'jtmbc-image.jpg')}">저장</a>
+            </div>
+          `;
+        } else if (media.type === "pdf") {
+          let pdfUrl = media.dataUrl;
+          try {
+            const parts = media.dataUrl.split(",");
+            const bin = atob(parts[1]);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            activeBlobUrl = URL.createObjectURL(new Blob([arr], { type: "application/pdf" }));
+            pdfUrl = activeBlobUrl;
+          } catch (_) {}
+          mediaBox.innerHTML = `
+            <div class="pdf-box">
+              <iframe class="pdf-frame" src="${pdfUrl}" title="신문 PDF"></iframe>
+              <div class="pdf-footer">
+                <span class="pdf-name">📰 ${escapeHtml(media.name || 'JTMBC-신문.pdf')}</span>
+                <a class="btn-download" href="${pdfUrl}" download="${escapeHtml(media.name || 'JTMBC-신문.pdf')}">PDF 열기 / 저장</a>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      document.getElementById("readerContent").textContent = art.body;
+      document.getElementById("likeCount").textContent = getLikes(id);
+      document.getElementById("deleteConfirmBox").classList.remove("show");
+      applyAuthUI();
+      document.getElementById("readerModal").classList.add("open");
+    }
+
+    function closeReader() {
+      document.getElementById("readerModal").classList.remove("open");
+      if (activeBlobUrl) {
+        URL.revokeObjectURL(activeBlobUrl);
+        activeBlobUrl = null;
+      }
+      activeArticleId = null;
+    }
+
+    function updateUploadPreview() {
+      const box = document.getElementById("uploadPreview");
+      const thumb = document.getElementById("uploadThumb");
+      const nameEl = document.getElementById("uploadName");
+      if (!pendingMedia) {
+        box.classList.remove("show");
+        thumb.style.display = "none";
+        thumb.src = "";
+        nameEl.textContent = "";
+        document.getElementById("inputFile").value = "";
+        return;
+      }
+      box.classList.add("show");
+      if (pendingMedia.type === "image") {
+        thumb.src = pendingMedia.dataUrl;
+        thumb.style.display = "block";
+        nameEl.textContent = pendingMedia.name || "이미지 첨부됨";
+      } else {
+        thumb.style.display = "none";
+        thumb.src = "";
+        nameEl.textContent = "📰 " + (pendingMedia.name || "신문.pdf");
+      }
+    }
+
+    function showFormError(msg) {
+      const el = document.getElementById("formError");
+      if (!msg) {
+        el.textContent = "";
+        el.classList.remove("show");
+      } else {
+        el.textContent = msg;
+        el.classList.add("show");
+      }
+    }
+
+    function openEditor(article) {
+      showFormError("");
+      if (article) {
+        document.getElementById("editorHeading").textContent = "기사 수정";
+        document.getElementById("editId").value = article.id;
+        document.getElementById("inputTitle").value = article.title;
+        document.getElementById("inputCat").value = article.category;
+        document.getElementById("inputReporter").value = article.reporter;
+        document.getElementById("inputBreaking").checked = !!article.breaking;
+        document.getElementById("inputBody").value = article.body;
+        pendingMedia = getMedia(article.id);
+      } else {
+        document.getElementById("editorHeading").textContent = "새 기사 작성";
+        document.getElementById("editId").value = "";
+        document.getElementById("inputTitle").value = "";
+        document.getElementById("inputCat").value = currentCat === "전체" ? "속보" : currentCat;
+        document.getElementById("inputReporter").value = "JTMBC 기자";
+        document.getElementById("inputBreaking").checked = false;
+        document.getElementById("inputBody").value = "";
+        pendingMedia = null;
+      }
+      updateUploadPreview();
+      document.getElementById("editorModal").classList.add("open");
+    }
+
+    function closeEditor() {
+      document.getElementById("editorModal").classList.remove("open");
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("이미지를 읽지 못했어요."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("지원하지 않는 이미지 형식이에요."));
+          img.onload = () => {
+            const maxW = 1280;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.82));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function readAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("파일을 읽지 못했어요."));
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("inputFile").onchange = async (e) => {
+      showFormError("");
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+      const isImg = file.type.startsWith("image/");
+      if (!isPdf && !isImg) {
+        showFormError("PDF 또는 이미지 파일만 올릴 수 있어요.");
+        e.target.value = "";
+        return;
+      }
+      try {
+        if (isImg) {
+          const dataUrl = await compressImage(file);
+          pendingMedia = { type: "image", name: file.name, dataUrl };
+        } else {
+          if (file.size > 2.5 * 1024 * 1024) {
+            showFormError("PDF 용량이 너무 커요(2.5MB 이하 권장). 용량을 줄여서 올려 주세요.");
+            e.target.value = "";
+            return;
+          }
+          const dataUrl = await readAsDataUrl(file);
+          pendingMedia = { type: "pdf", name: file.name, dataUrl };
+        }
+        updateUploadPreview();
+      } catch (err) {
+        showFormError(err.message || "파일 처리 중 오류가 났어요.");
+      }
+    };
+
+    document.getElementById("clearFileBtn").onclick = () => {
+      pendingMedia = null;
+      updateUploadPreview();
+    };
+
+    let authMode = "login";
+
+    function openAuthModal(mode) {
+      authMode = mode;
+      const err = document.getElementById("authError");
+      err.textContent = "";
+      err.classList.remove("show");
+      document.getElementById("inputPin").value = "";
+      if (mode === "change") {
+        document.getElementById("authHeading").textContent = "🔐 편집국 비밀번호 변경";
+        document.getElementById("authLabel").textContent = "새 비밀번호";
+        document.getElementById("inputPin").placeholder = "새 비밀번호 입력";
+        document.getElementById("authSubmitBtn").textContent = "비밀번호 저장";
+      } else {
+        document.getElementById("authHeading").textContent = "🔑 JTMBC 기자 인증";
+        document.getElementById("authLabel").textContent = "편집국 비밀번호";
+        document.getElementById("inputPin").placeholder = "비밀번호 입력";
+        document.getElementById("authSubmitBtn").textContent = "인증하고 편집 열기";
+      }
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.remove("open");
+    }
+
+    document.getElementById("authBtn").onclick = () => {
+      if (isUnlocked()) {
+        sessionStorage.removeItem(UNLOCK_SESSION_KEY);
+        render();
+      } else {
+        openAuthModal("login");
+      }
+    };
+    document.getElementById("changePinBtn").onclick = () => openAuthModal("change");
+    document.getElementById("lockBtn").onclick = () => {
+      sessionStorage.removeItem(UNLOCK_SESSION_KEY);
+      render();
+    };
+    document.getElementById("closeAuthBtn").onclick = closeAuthModal;
+    document.getElementById("authModal").onclick = (e) => {
+      if (e.target.id === "authModal") closeAuthModal();
+    };
+    document.getElementById("authForm").onsubmit = (e) => {
+      e.preventDefault();
+      const val = document.getElementById("inputPin").value.trim();
+      const err = document.getElementById("authError");
+      if (!val) return;
+      if (authMode === "change") {
+        localStorage.setItem(PIN_KEY, val);
+        closeAuthModal();
+        render();
+      } else {
+        if (val === getEditorPin()) {
+          sessionStorage.setItem(UNLOCK_SESSION_KEY, "1");
+          closeAuthModal();
+          render();
+        } else {
+          err.textContent = "비밀번호가 맞지 않아요.";
+          err.classList.add("show");
+        }
+      }
+    };
+
+    document.getElementById("openWriteBtn").onclick = () => {
+      if (!isUnlocked()) { openAuthModal("login"); return; }
+      openEditor(null);
+    };
+    document.getElementById("closeReaderBtn").onclick = closeReader;
+    document.getElementById("closeEditorBtn").onclick = closeEditor;
+
+    document.getElementById("readerModal").onclick = (e) => {
+      if (e.target.id === "readerModal") closeReader();
+    };
+    document.getElementById("editorModal").onclick = (e) => {
+      if (e.target.id === "editorModal") closeEditor();
+    };
+
+    document.getElementById("likeBtn").onclick = () => {
+      if (!activeArticleId) return;
+      const next = getLikes(activeArticleId) + 1;
+      localStorage.setItem(LIKE_PREFIX + activeArticleId, String(next));
+      document.getElementById("likeCount").textContent = next;
+      render();
+    };
+
+    document.getElementById("editBtn").onclick = () => {
+      if (!activeArticleId) return;
+      const art = getAllArticles().find(a => a.id === activeArticleId);
+      closeReader();
+      if (art) openEditor(art);
+    };
+
+    document.getElementById("askDeleteBtn").onclick = () => {
+      document.getElementById("deleteConfirmBox").classList.add("show");
+    };
+    document.getElementById("cancelDeleteBtn").onclick = () => {
+      document.getElementById("deleteConfirmBox").classList.remove("show");
+    };
+    document.getElementById("confirmDeleteBtn").onclick = () => {
+      if (!activeArticleId) return;
+      localStorage.setItem(DEL_PREFIX + activeArticleId, "1");
+      localStorage.removeItem(PREFIX + activeArticleId);
+      localStorage.removeItem(MEDIA_PREFIX + activeArticleId);
+      closeReader();
+      render();
+    };
+
+    document.getElementById("articleForm").onsubmit = (e) => {
+      e.preventDefault();
+      showFormError("");
+      const existingId = document.getElementById("editId").value.trim();
+      const id = existingId || ("art_" + Date.now());
+      const prev = existingId ? getAllArticles().find(a => a.id === existingId) : null;
+
+      const article = {
+        id,
+        title: document.getElementById("inputTitle").value.trim(),
+        category: document.getElementById("inputCat").value,
+        reporter: document.getElementById("inputReporter").value.trim() || "JTMBC 기자",
+        breaking: document.getElementById("inputBreaking").checked,
+        createdAt: prev ? prev.createdAt : formatNow(),
+        body: document.getElementById("inputBody").value.trim()
+      };
+
+      try {
+        if (pendingMedia) {
+          localStorage.setItem(MEDIA_PREFIX + id, JSON.stringify(pendingMedia));
+        } else {
+          localStorage.removeItem(MEDIA_PREFIX + id);
+        }
+        localStorage.removeItem(DEL_PREFIX + id);
+        localStorage.setItem(PREFIX + id, JSON.stringify(article));
+        closeEditor();
+        render();
+      } catch (err) {
+        showFormError("저장 공간이 부족해요. 파일 용량을 조금 줄여서 올려 주세요.");
+      }
+    };
+
+    renderDate();
+    render();
+  </script>
+</body>
+</html>
