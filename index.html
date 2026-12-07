@@ -841,7 +841,7 @@
   <header class="topbar">
     <div class="topbar-accent"></div>
     <div class="topbar-inner">
-      <div class="brand">
+      <div class="brand" id="brandHome" role="button" tabindex="0" title="홈으로" style="cursor:pointer;">
         <div class="logo-wrap">
           <img src="logo.jpg" alt="JTMBC" />
         </div>
@@ -1628,9 +1628,18 @@
     document.getElementById("readerModal").onclick = (e) => {
       if (e.target.id === "readerModal") closeReader();
     };
-    document.getElementById("editorModal").onclick = (e) => {
-      if (e.target.id === "editorModal") closeEditor();
+    const goHome = () => {
+      currentCat = "전체";
+      if (document.getElementById("readerModal").classList.contains("open")) closeReader();
+      if (document.getElementById("authModal").classList.contains("open")) closeAuthModal();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     };
+    const brandHomeEl = document.getElementById("brandHome");
+    if (brandHomeEl) {
+      brandHomeEl.onclick = goHome;
+      brandHomeEl.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); } };
+    }
 
     /* ---------- 공감 (+1, 원자적) ---------- */
     document.getElementById("likeBtn").onclick = async () => {
