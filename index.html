@@ -1213,13 +1213,16 @@
       const all = articles.slice().sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
       const filtered = currentCat === "전체" ? all : all.filter(a => a.category === currentCat);
 
-      const breakingItem = all.find(a => a.breaking) || all[0];
+      const breakingItem = all.find(a => a.breaking || a.category === "속보");
+      const tickerBar = document.querySelector(".ticker-bar");
       const tickerEl = document.getElementById("tickerText");
       if (breakingItem) {
+        if (tickerBar) tickerBar.style.display = "block";
         tickerEl.textContent = breakingItem.title;
         tickerEl.onclick = () => openReader(breakingItem.id);
       } else {
-        tickerEl.textContent = "등록된 속보가 없습니다. 새 기사를 작성해 보세요.";
+        if (tickerBar) tickerBar.style.display = "none";
+        tickerEl.textContent = "";
         tickerEl.onclick = null;
       }
 
