@@ -900,7 +900,6 @@
         <button class="btn-outline" id="changePinBtn" type="button" style="width:100%;">🔐 편집국 비밀번호 변경</button>
         <button class="btn-outline" id="lockBtn" type="button" style="width:100%;">🔒 편집 잠금 (읽기 모드로)</button>
       </div>
-      <a class="prompt-link" id="deskPromptLink" style="display:none;" href="prompt:JTMBC에 올릴 새 기사 초안 하나 써 줘">✍️ 피클에게 기사 초안 부탁하기</a>
     </aside>
   </main>
 
@@ -1131,7 +1130,6 @@
       const authBtn = document.getElementById("authBtn");
       authBtn.textContent = unlocked ? "🔓 기자됨" : "🔑 기자";
       document.getElementById("deskEditorControls").style.display = unlocked ? "flex" : "none";
-      document.getElementById("deskPromptLink").style.display = unlocked ? "block" : "none";
       document.getElementById("deskTip").innerHTML = unlocked
         ? "<strong>기자 편집 모드</strong>가 켜져 있어요. 기사를 쓰거나 PDF·이미지를 올리면 Supabase에 저장돼 모든 방문자가 함께 봅니다."
         : "현재 <strong>읽기 전용</strong> 상태예요. 기사를 올리거나 수정하려면 위 <strong>🔑 기자</strong> 버튼을 눌러 비밀번호를 입력해 주세요.";
