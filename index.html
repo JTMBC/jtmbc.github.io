@@ -447,6 +447,27 @@
       font-weight: 700;
     }
 
+    /* Loading / error bar */
+    .load-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+    }
+
+    .load-bar.error {
+      color: var(--brand-red);
+      background: rgba(255, 23, 40, 0.08);
+      border-color: rgba(255, 23, 40, 0.25);
+    }
+
     /* Empty state */
     .empty-box {
       background: var(--surface);
@@ -848,6 +869,7 @@
 
   <main class="container">
     <section class="main-col">
+      <div class="load-bar" id="loadBar" role="status" aria-live="polite"></div>
       <div id="leadContainer"></div>
       <div class="section-head">
         <h2 class="section-title" id="listTitle">최신 기사</h2>
@@ -996,21 +1018,111 @@
   </div>
 
   <script>
-    const PREFIX = "jtmbc_art_";
-    const MEDIA_PREFIX = "jtmbc_media_";
-    const DEL_PREFIX = "jtmbc_del_";
-    const LIKE_PREFIX = "jtmbc_like_";
-    const PIN_KEY = "jtmbc_editor_pin";
+    /* =========================================================
+       JTMBC · Supabase 백엔드 연동
+       - 기사: public.articles (REST)
+       - 편집국 비밀번호: public.jtmbc_settings (key = editor_pin)
+       - 공감: public.jtmbc_increment_likes() RPC (원자적 +1)
+       ========================================================= */
+    const SUPABASE_URL = "https://pknxgyzbzjvauuotiict.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_1KIrj5kBCvfinq0DWZga5g_K7XT510T";
+    const DEFAULT_PIN = "jtbcandmbc!!";
     const UNLOCK_SESSION_KEY = "jtmbc_editor_unlocked";
-    const DEFAULT_PIN = "1234";
+    const LIKED_PREFIX = "jtmbc_liked_";
     const CATEGORIES = ["전체", "속보", "신문 지면", "정치", "경제", "사회", "문화·연예", "스포츠"];
 
-    function getEditorPin() {
-      return localStorage.getItem(PIN_KEY) || DEFAULT_PIN;
+    const safeStore = {
+      get(k) { try { return window.sessionStorage.getItem(k); } catch (_) { return null; } },
+      set(k, v) { try { window.sessionStorage.setItem(k, v); } catch (_) {} },
+      remove(k) { try { window.sessionStorage.removeItem(k); } catch (_) {} }
+    };
+    const safeLocal = {
+      get(k) { try { return window.localStorage.getItem(k); } catch (_) { return null; } },
+      set(k, v) { try { window.localStorage.setItem(k, v); } catch (_) {} }
+    };
+
+    async function api(path, options) {
+      const opts = Object.assign({}, options || {});
+      const headers = Object.assign({
+        apikey: SUPABASE_KEY,
+        "Content-Type": "application/json"
+      }, opts.headers || {});
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 25000);
+      try {
+        const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, Object.assign({}, opts, { headers, signal: controller.signal }));
+        if (!res.ok) {
+          let detail = "";
+          try {
+            const j = await res.json();
+            detail = j.message || j.details || j.hint || "";
+          } catch (_) {}
+          throw new Error(detail || ("서버 오류 (" + res.status + ")"));
+        }
+        const text = await res.text();
+        return text ? JSON.parse(text) : null;
+      } catch (err) {
+        if (err && err.name === "AbortError") throw new Error("서버 응답이 너무 늦어요. 잠시 뒤 다시 시도해 주세요.");
+        if (err instanceof TypeError) throw new Error("네트워크에 연결하지 못했어요.");
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    let articles = [];
+    let currentCat = "전체";
+    let activeArticleId = null;
+    let pendingMedia = null;
+    let activeBlobUrl = null;
+    let loading = true;
+    let loadError = "";
+    let saving = false;
+
+    function rowToArticle(r) {
+      return {
+        id: r.id,
+        title: r.title || "",
+        category: r.cat || "속보",
+        reporter: r.author || "편집국",
+        summary: r.summary || "",
+        body: r.body || "",
+        createdAt: r.created_at || "",
+        likes: typeof r.likes === "number" ? r.likes : 0,
+        breaking: !!r.breaking,
+        media: r.media_data ? {
+          type: r.media_type || "image",
+          name: r.media_name || "",
+          dataUrl: r.media_data
+        } : null
+      };
+    }
+
+    function excerpt(text) {
+      return String(text || "").replace(/\s+/g, " ").trim().slice(0, 140);
+    }
+
+    async function loadArticles() {
+      loading = true;
+      loadError = "";
+      render();
+      try {
+        const rows = await api("articles?select=id,title,cat,author,summary,body,created_at,likes,breaking,media_name,media_type,media_data&order=created_at.desc");
+        articles = (rows || []).map(rowToArticle);
+      } catch (err) {
+        loadError = err.message || "기사를 불러오지 못했어요.";
+      } finally {
+        loading = false;
+        render();
+      }
+    }
+
+    function findArticle(id) {
+      return articles.find(a => a.id === id) || null;
     }
 
     function isUnlocked() {
-      return sessionStorage.getItem(UNLOCK_SESSION_KEY) === "1";
+      return safeStore.get(UNLOCK_SESSION_KEY) === "1";
     }
 
     function applyAuthUI() {
@@ -1021,87 +1133,10 @@
       document.getElementById("deskEditorControls").style.display = unlocked ? "flex" : "none";
       document.getElementById("deskPromptLink").style.display = unlocked ? "block" : "none";
       document.getElementById("deskTip").innerHTML = unlocked
-        ? "<strong>기자 편집 모드</strong>가 켜져 있어요. 기사를 쓰거나 PDF·이미지를 올릴 수 있습니다."
+        ? "<strong>기자 편집 모드</strong>가 켜져 있어요. 기사를 쓰거나 PDF·이미지를 올리면 Supabase에 저장돼 모든 방문자가 함께 봅니다."
         : "현재 <strong>읽기 전용</strong> 상태예요. 기사를 올리거나 수정하려면 위 <strong>🔑 기자</strong> 버튼을 눌러 비밀번호를 입력해 주세요.";
       document.getElementById("editBtn").style.display = unlocked ? "inline-block" : "none";
       document.getElementById("askDeleteBtn").style.display = unlocked ? "inline-block" : "none";
-    }
-
-    const DEFAULT_ARTICLES = [
-      {
-        id: "seed1",
-        title: "[창간호] 새로운 언론 'JTMBC' 공식 출범… \"빠르고 날카로운 시선으로\"",
-        category: "속보",
-        reporter: "JTMBC 편집국장",
-        breaking: true,
-        createdAt: "2026-12-07 08:00",
-        body: "독립 미디어 JTMBC가 오늘 공식 디지털 뉴스룸을 열었습니다.\n\nJTMBC는 복잡한 이슈를 한눈에 들어오게 정리하고, 현장의 목소리를 가장 빠르게 전달하는 것을 목표로 합니다.\n\n오른쪽 위 '+ 기사 쓰기' 버튼을 누르면 언제든 새 기사를 발행하고 헤드라인을 바꿀 수 있습니다."
-      },
-      {
-        id: "seed2",
-        title: "부산 해운대 겨울 바다 산책객 늘어… 맑은 아침 공기 속 활기",
-        category: "사회",
-        reporter: "JTMBC 기자",
-        breaking: false,
-        createdAt: "2026-12-07 07:45",
-        body: "12월 첫째 주 월요일 아침, 부산 해운대 해변 일대가 맑고 쾌청한 날씨 속에 산책객들로 활기를 띠고 있습니다.\n\n출근길 시민들은 두꺼운 외투를 여미면서도 모처럼 맑은 하늘을 반기는 모습입니다."
-      },
-      {
-        id: "seed3",
-        title: "모바일 퍼스트 뉴스룸 시대… 1인 미디어의 새로운 실험",
-        category: "경제",
-        reporter: "JTMBC 디지털팀",
-        breaking: false,
-        createdAt: "2026-12-07 07:10",
-        body: "스마트폰 화면에 최적화된 1인 미디어와 미니 뉴스룸이 주목받고 있습니다.\n\nJTMBC 역시 불필요한 광고 없이 기사 본질에만 집중하는 깔끔한 지면 구성을 선보이며 독자와의 접점을 넓혀 갈 계획입니다."
-      }
-    ];
-
-    let currentCat = "전체";
-    let activeArticleId = null;
-
-    function getAllArticles() {
-      const map = new Map();
-      DEFAULT_ARTICLES.forEach(a => {
-        if (!localStorage.getItem(DEL_PREFIX + a.id)) {
-          map.set(a.id, { ...a });
-        }
-      });
-
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith(PREFIX)) {
-          try {
-            const parsed = JSON.parse(localStorage.getItem(key));
-            if (parsed && parsed.id && !localStorage.getItem(DEL_PREFIX + parsed.id)) {
-              map.set(parsed.id, parsed);
-            }
-          } catch (_) {}
-        }
-      }
-
-      return Array.from(map.values()).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-    }
-
-    function getLikes(id) {
-      const val = parseInt(localStorage.getItem(LIKE_PREFIX + id) || "0", 10);
-      return Number.isNaN(val) ? 0 : val;
-    }
-
-    function getMedia(id) {
-      try {
-        const raw = localStorage.getItem(MEDIA_PREFIX + id);
-        return raw ? JSON.parse(raw) : null;
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function mediaBadgeHtml(media) {
-      if (!media) return "";
-      return media.type === "pdf"
-        ? '<span class="badge media">📰 PDF</span>'
-        : '<span class="badge media">🖼️ 이미지</span>';
     }
 
     function formatNow() {
@@ -1133,13 +1168,53 @@
       });
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function mediaBadgeHtml(media) {
+      if (!media) return "";
+      return media.type === "pdf"
+        ? '<span class="badge media">📰 PDF</span>'
+        : '<span class="badge media">🖼️ 이미지</span>';
+    }
+
+    function renderLoadBar() {
+      const bar = document.getElementById("loadBar");
+      if (!bar) return;
+      if (loadError) {
+        bar.className = "load-bar error";
+        bar.style.display = "flex";
+        bar.innerHTML = `<span>⚠️ ${escapeHtml(loadError)}</span>`;
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "btn-outline";
+        retry.style.cssText = "padding:5px 10px; font-size:12px; margin-left:auto;";
+        retry.textContent = "다시 불러오기";
+        retry.onclick = () => loadArticles();
+        bar.appendChild(retry);
+      } else if (loading) {
+        bar.className = "load-bar";
+        bar.style.display = "flex";
+        bar.innerHTML = `<span>⏳ 기사를 불러오는 중…</span>`;
+      } else {
+        bar.style.display = "none";
+        bar.innerHTML = "";
+      }
+    }
+
     function render() {
       applyAuthUI();
       renderTabs();
-      const all = getAllArticles();
+      renderLoadBar();
+
+      const all = articles.slice().sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
       const filtered = currentCat === "전체" ? all : all.filter(a => a.category === currentCat);
 
-      // Ticker
       const breakingItem = all.find(a => a.breaking) || all[0];
       const tickerEl = document.getElementById("tickerText");
       if (breakingItem) {
@@ -1150,18 +1225,25 @@
         tickerEl.onclick = null;
       }
 
-      // Stats
       document.getElementById("statTotal").textContent = all.length;
       document.getElementById("statBreaking").textContent = all.filter(a => a.breaking).length;
-      const totalLikes = all.reduce((sum, a) => sum + getLikes(a.id), 0);
-      document.getElementById("statLikes").textContent = totalLikes;
+      document.getElementById("statLikes").textContent = all.reduce((sum, a) => sum + (a.likes || 0), 0);
 
-      // Lead & List
       const leadBox = document.getElementById("leadContainer");
       const listBox = document.getElementById("articleList");
       leadBox.innerHTML = "";
       listBox.innerHTML = "";
+      document.getElementById("listTitle").textContent =
+        currentCat === "전체" ? "최신 기사" : `${currentCat} 기사`;
 
+      if (loading && all.length === 0) {
+        listBox.innerHTML = `<div class="empty-box">⏳ 기사를 불러오는 중이에요…</div>`;
+        return;
+      }
+      if (loadError && all.length === 0) {
+        listBox.innerHTML = `<div class="empty-box">기사를 불러오지 못했어요.<br/>위의 <strong>다시 불러오기</strong>를 눌러 주세요.</div>`;
+        return;
+      }
       if (filtered.length === 0) {
         listBox.innerHTML = `<div class="empty-box">이 카테고리에 아직 기사가 없어요.<br/>오른쪽 위 <strong>+ 기사 쓰기</strong>로 첫 기사를 올려 보세요!</div>`;
         return;
@@ -1169,7 +1251,7 @@
 
       const lead = filtered.find(a => a.breaking) || filtered[0];
       const rest = filtered.filter(a => a.id !== lead.id);
-      const leadMedia = getMedia(lead.id);
+      const leadMedia = lead.media;
 
       const leadEl = document.createElement("article");
       leadEl.className = "lead-card";
@@ -1180,18 +1262,15 @@
           <span class="badge">${escapeHtml(lead.category)}</span>
           ${mediaBadgeHtml(leadMedia)}
         </div>
-        ${leadMedia && leadMedia.type === "image" ? `<img class="card-thumb" src="${leadMedia.dataUrl}" alt="" />` : ''}
+        ${leadMedia && leadMedia.type === "image" ? `<img class="card-thumb" src="${escapeHtml(leadMedia.dataUrl)}" alt="" />` : ''}
         <h1 class="lead-title">${escapeHtml(lead.title)}</h1>
-        <p class="lead-summary">${escapeHtml(lead.body)}</p>
+        <p class="lead-summary">${escapeHtml(lead.summary || excerpt(lead.body))}</p>
         <div class="meta-line">
           <span>${escapeHtml(lead.reporter)} · ${escapeHtml(lead.createdAt)}</span>
-          <span>❤️ ${getLikes(lead.id)}</span>
+          <span>❤️ ${lead.likes || 0}</span>
         </div>
       `;
       leadBox.appendChild(leadEl);
-
-      document.getElementById("listTitle").textContent =
-        currentCat === "전체" ? "최신 기사" : `${currentCat} 기사`;
 
       if (rest.length === 0) {
         listBox.innerHTML = `<div class="empty-box">더 많은 기사를 작성하면 여기에 차곡차곡 쌓여요.</div>`;
@@ -1199,7 +1278,7 @@
       }
 
       rest.forEach(art => {
-        const m = getMedia(art.id);
+        const m = art.media;
         const el = document.createElement("article");
         el.className = "article-item";
         el.onclick = () => openReader(art.id);
@@ -1209,34 +1288,36 @@
             <span class="badge">${escapeHtml(art.category)}</span>
             ${mediaBadgeHtml(m)}
           </div>
-          ${m && m.type === "image" ? `<img class="card-thumb" src="${m.dataUrl}" alt="" />` : ''}
+          ${m && m.type === "image" ? `<img class="card-thumb" src="${escapeHtml(m.dataUrl)}" alt="" />` : ''}
           <h3 class="article-title">${escapeHtml(art.title)}</h3>
-          <p class="article-excerpt">${escapeHtml(art.body)}</p>
+          <p class="article-excerpt">${escapeHtml(art.summary || excerpt(art.body))}</p>
           <div class="meta-line">
             <span>${escapeHtml(art.reporter)} · ${escapeHtml(art.createdAt)}</span>
-            <span>❤️ ${getLikes(art.id)}</span>
+            <span>❤️ ${art.likes || 0}</span>
           </div>
         `;
         listBox.appendChild(el);
       });
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function hasLiked(id) {
+      return safeLocal.get(LIKED_PREFIX + id) === "1";
     }
 
-    let pendingMedia = null;
-    let activeBlobUrl = null;
+    function updateLikeUI(art) {
+      const btn = document.getElementById("likeBtn");
+      const count = art ? (art.likes || 0) : 0;
+      const liked = art ? hasLiked(art.id) : false;
+      btn.innerHTML = `${liked ? "❤️ 공감함" : "❤️ 공감"} <span id="likeCount">${count}</span>`;
+      btn.disabled = liked;
+      btn.style.opacity = liked ? "0.65" : "1";
+    }
 
     function openReader(id) {
-      const art = getAllArticles().find(a => a.id === id);
+      const art = findArticle(id);
       if (!art) return;
       activeArticleId = id;
-      const media = getMedia(id);
+      const media = art.media;
       document.getElementById("readerCat").textContent = `JTMBC · ${art.category}`;
       document.getElementById("readerTags").innerHTML =
         (art.breaking ? '<span class="badge breaking">속보</span>' : '') +
@@ -1255,10 +1336,10 @@
       if (media && media.dataUrl) {
         if (media.type === "image") {
           mediaBox.innerHTML = `
-            <img src="${media.dataUrl}" alt="${escapeHtml(media.name || '기사 이미지')}" />
+            <img src="${escapeHtml(media.dataUrl)}" alt="${escapeHtml(media.name || '기사 이미지')}" />
             <div class="media-bar">
               <span>${escapeHtml(media.name || '첨부 이미지')}</span>
-              <a class="btn-outline" style="text-decoration:none; padding:5px 10px; font-size:12px;" href="${media.dataUrl}" download="${escapeHtml(media.name || 'jtmbc-image.jpg')}">저장</a>
+              <a class="btn-outline" style="text-decoration:none; padding:5px 10px; font-size:12px;" href="${escapeHtml(media.dataUrl)}" download="${escapeHtml(media.name || 'jtmbc-image.jpg')}">저장</a>
             </div>
           `;
         } else if (media.type === "pdf") {
@@ -1273,10 +1354,10 @@
           } catch (_) {}
           mediaBox.innerHTML = `
             <div class="pdf-box">
-              <iframe class="pdf-frame" src="${pdfUrl}" title="신문 PDF"></iframe>
+              <iframe class="pdf-frame" src="${escapeHtml(pdfUrl)}" title="신문 PDF"></iframe>
               <div class="pdf-footer">
                 <span class="pdf-name">📰 ${escapeHtml(media.name || 'JTMBC-신문.pdf')}</span>
-                <a class="btn-download" href="${pdfUrl}" download="${escapeHtml(media.name || 'JTMBC-신문.pdf')}">PDF 열기 / 저장</a>
+                <a class="btn-download" href="${escapeHtml(pdfUrl)}" download="${escapeHtml(media.name || 'JTMBC-신문.pdf')}">PDF 열기 / 저장</a>
               </div>
             </div>
           `;
@@ -1284,7 +1365,7 @@
       }
 
       document.getElementById("readerContent").textContent = art.body;
-      document.getElementById("likeCount").textContent = getLikes(id);
+      updateLikeUI(art);
       document.getElementById("deleteConfirmBox").classList.remove("show");
       applyAuthUI();
       document.getElementById("readerModal").classList.add("open");
@@ -1344,7 +1425,7 @@
         document.getElementById("inputReporter").value = article.reporter;
         document.getElementById("inputBreaking").checked = !!article.breaking;
         document.getElementById("inputBody").value = article.body;
-        pendingMedia = getMedia(article.id);
+        pendingMedia = article.media ? Object.assign({}, article.media) : null;
       } else {
         document.getElementById("editorHeading").textContent = "새 기사 작성";
         document.getElementById("editId").value = "";
@@ -1430,7 +1511,26 @@
       updateUploadPreview();
     };
 
+    /* ---------- 기자 인증 (jtmbc_settings.editor_pin) ---------- */
     let authMode = "login";
+
+    async function fetchEditorPin() {
+      try {
+        const rows = await api("jtmbc_settings?select=value&key=eq.editor_pin&limit=1");
+        if (rows && rows.length && rows[0].value) return String(rows[0].value);
+      } catch (err) {
+        throw err;
+      }
+      return null;
+    }
+
+    async function saveEditorPin(newPin) {
+      await api("jtmbc_settings?on_conflict=key", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify([{ key: "editor_pin", value: newPin }])
+      });
+    }
 
     function openAuthModal(mode) {
       authMode = mode;
@@ -1458,7 +1558,7 @@
 
     document.getElementById("authBtn").onclick = () => {
       if (isUnlocked()) {
-        sessionStorage.removeItem(UNLOCK_SESSION_KEY);
+        safeStore.remove(UNLOCK_SESSION_KEY);
         render();
       } else {
         openAuthModal("login");
@@ -1466,31 +1566,54 @@
     };
     document.getElementById("changePinBtn").onclick = () => openAuthModal("change");
     document.getElementById("lockBtn").onclick = () => {
-      sessionStorage.removeItem(UNLOCK_SESSION_KEY);
+      safeStore.remove(UNLOCK_SESSION_KEY);
       render();
     };
     document.getElementById("closeAuthBtn").onclick = closeAuthModal;
     document.getElementById("authModal").onclick = (e) => {
       if (e.target.id === "authModal") closeAuthModal();
     };
-    document.getElementById("authForm").onsubmit = (e) => {
+
+    document.getElementById("authForm").onsubmit = async (e) => {
       e.preventDefault();
       const val = document.getElementById("inputPin").value.trim();
       const err = document.getElementById("authError");
+      const submitBtn = document.getElementById("authSubmitBtn");
       if (!val) return;
-      if (authMode === "change") {
-        localStorage.setItem(PIN_KEY, val);
-        closeAuthModal();
-        render();
-      } else {
-        if (val === getEditorPin()) {
-          sessionStorage.setItem(UNLOCK_SESSION_KEY, "1");
+      submitBtn.disabled = true;
+      const original = submitBtn.textContent;
+      submitBtn.textContent = authMode === "change" ? "저장 중…" : "확인 중…";
+      try {
+        if (authMode === "change") {
+          await saveEditorPin(val);
+          safeStore.set(UNLOCK_SESSION_KEY, "1");
           closeAuthModal();
           render();
         } else {
-          err.textContent = "비밀번호가 맞지 않아요.";
-          err.classList.add("show");
+          let stored = null;
+          try {
+            stored = await fetchEditorPin();
+          } catch (fetchErr) {
+            err.textContent = "비밀번호를 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+            err.classList.add("show");
+            return;
+          }
+          const expected = stored || DEFAULT_PIN;
+          if (val === expected) {
+            safeStore.set(UNLOCK_SESSION_KEY, "1");
+            closeAuthModal();
+            render();
+          } else {
+            err.textContent = "비밀번호가 맞지 않아요.";
+            err.classList.add("show");
+          }
         }
+      } catch (saveErr) {
+        err.textContent = saveErr.message || "저장에 실패했어요.";
+        err.classList.add("show");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = original;
       }
     };
 
@@ -1508,17 +1631,39 @@
       if (e.target.id === "editorModal") closeEditor();
     };
 
-    document.getElementById("likeBtn").onclick = () => {
+    /* ---------- 공감 (+1, 원자적) ---------- */
+    document.getElementById("likeBtn").onclick = async () => {
       if (!activeArticleId) return;
-      const next = getLikes(activeArticleId) + 1;
-      localStorage.setItem(LIKE_PREFIX + activeArticleId, String(next));
-      document.getElementById("likeCount").textContent = next;
-      render();
+      if (hasLiked(activeArticleId)) return;
+      const id = activeArticleId;
+      const btn = document.getElementById("likeBtn");
+      btn.disabled = true;
+      try {
+        const result = await api("rpc/jtmbc_increment_likes", {
+          method: "POST",
+          body: JSON.stringify({ article_id: id })
+        });
+        const art = findArticle(id);
+        const next = (typeof result === "number") ? result : (Array.isArray(result) ? result[0] : null);
+        if (art && typeof next === "number") art.likes = next;
+        else if (art) art.likes = (art.likes || 0) + 1;
+        safeLocal.set(LIKED_PREFIX + id, "1");
+        if (art) updateLikeUI(art);
+        render();
+      } catch (err) {
+        const bar = document.getElementById("loadBar");
+        if (bar) {
+          bar.className = "load-bar error";
+          bar.style.display = "flex";
+          bar.innerHTML = `<span>⚠️ 공감을 저장하지 못했어요: ${escapeHtml(err.message || "")}</span>`;
+        }
+        btn.disabled = false;
+      }
     };
 
     document.getElementById("editBtn").onclick = () => {
       if (!activeArticleId) return;
-      const art = getAllArticles().find(a => a.id === activeArticleId);
+      const art = findArticle(activeArticleId);
       closeReader();
       if (art) openEditor(art);
     };
@@ -1529,49 +1674,102 @@
     document.getElementById("cancelDeleteBtn").onclick = () => {
       document.getElementById("deleteConfirmBox").classList.remove("show");
     };
-    document.getElementById("confirmDeleteBtn").onclick = () => {
+    document.getElementById("confirmDeleteBtn").onclick = async () => {
       if (!activeArticleId) return;
-      localStorage.setItem(DEL_PREFIX + activeArticleId, "1");
-      localStorage.removeItem(PREFIX + activeArticleId);
-      localStorage.removeItem(MEDIA_PREFIX + activeArticleId);
-      closeReader();
-      render();
-    };
-
-    document.getElementById("articleForm").onsubmit = (e) => {
-      e.preventDefault();
-      showFormError("");
-      const existingId = document.getElementById("editId").value.trim();
-      const id = existingId || ("art_" + Date.now());
-      const prev = existingId ? getAllArticles().find(a => a.id === existingId) : null;
-
-      const article = {
-        id,
-        title: document.getElementById("inputTitle").value.trim(),
-        category: document.getElementById("inputCat").value,
-        reporter: document.getElementById("inputReporter").value.trim() || "JTMBC 기자",
-        breaking: document.getElementById("inputBreaking").checked,
-        createdAt: prev ? prev.createdAt : formatNow(),
-        body: document.getElementById("inputBody").value.trim()
-      };
-
+      const id = activeArticleId;
+      const btn = document.getElementById("confirmDeleteBtn");
+      btn.disabled = true;
+      btn.textContent = "삭제 중…";
       try {
-        if (pendingMedia) {
-          localStorage.setItem(MEDIA_PREFIX + id, JSON.stringify(pendingMedia));
-        } else {
-          localStorage.removeItem(MEDIA_PREFIX + id);
-        }
-        localStorage.removeItem(DEL_PREFIX + id);
-        localStorage.setItem(PREFIX + id, JSON.stringify(article));
-        closeEditor();
+        await api("articles?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+        articles = articles.filter(a => a.id !== id);
+        closeReader();
         render();
+        loadArticles();
       } catch (err) {
-        showFormError("저장 공간이 부족해요. 파일 용량을 조금 줄여서 올려 주세요.");
+        showFormError("");
+        const box = document.getElementById("deleteConfirmBox");
+        box.classList.add("show");
+        box.querySelector("span").textContent = "삭제하지 못했어요: " + (err.message || "다시 시도해 주세요.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "삭제 확인";
       }
     };
 
+    /* ---------- 기사 저장 (발행 / 수정) ---------- */
+    document.getElementById("articleForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (saving) return;
+      showFormError("");
+      const existingId = document.getElementById("editId").value.trim();
+      const id = existingId || ("art_" + Date.now());
+      const prev = existingId ? findArticle(existingId) : null;
+      const title = document.getElementById("inputTitle").value.trim();
+      const body = document.getElementById("inputBody").value.trim();
+      if (!title || !body) {
+        showFormError("제목과 본문을 모두 입력해 주세요.");
+        return;
+      }
+
+      const payload = {
+        id,
+        title,
+        cat: document.getElementById("inputCat").value,
+        author: document.getElementById("inputReporter").value.trim() || "JTMBC 기자",
+        summary: excerpt(body),
+        body,
+        created_at: prev ? prev.createdAt : formatNow(),
+        likes: prev ? (prev.likes || 0) : 0,
+        media_name: pendingMedia ? (pendingMedia.name || "") : "",
+        media_type: pendingMedia ? (pendingMedia.type || "") : "",
+        media_data: pendingMedia ? (pendingMedia.dataUrl || "") : "",
+        breaking: document.getElementById("inputBreaking").checked
+      };
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const originalText = submitBtn.textContent;
+      saving = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "발행 중…";
+      try {
+        if (prev) {
+          await api("articles?id=eq." + encodeURIComponent(id), {
+            method: "PATCH",
+            headers: { Prefer: "return=representation" },
+            body: JSON.stringify(payload)
+          });
+        } else {
+          await api("articles", {
+            method: "POST",
+            headers: { Prefer: "return=representation" },
+            body: JSON.stringify([payload])
+          });
+        }
+        const updated = rowToArticle(payload);
+        const idx = articles.findIndex(a => a.id === id);
+        if (idx >= 0) articles[idx] = updated;
+        else articles.push(updated);
+        closeEditor();
+        render();
+        loadArticles();
+      } catch (err) {
+        showFormError("발행하지 못했어요: " + (err.message || "잠시 뒤 다시 시도해 주세요."));
+      } finally {
+        saving = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) loadArticles();
+    });
+
     renderDate();
     render();
+    loadArticles();
+
   </script>
 </body>
 </html>
