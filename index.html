@@ -992,6 +992,10 @@
             <span>상단 속보 티커 및 주요 헤드라인으로 띄우기</span>
           </label>
           <div class="field">
+            <label for="inputScheduleAt">발행 예약 (비워 두면 즉시 발행)</label>
+            <input type="datetime-local" id="inputScheduleAt" />
+          </div>
+          <div class="field">
             <label for="inputFile">신문 PDF · 이미지 첨부 (선택)</label>
             <div class="upload-box">
               <input type="file" id="inputFile" accept="image/*,application/pdf,.pdf" />
@@ -1143,6 +1147,10 @@
       return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
+    function isScheduled(art) {
+      return !!(art && art.createdAt && String(art.createdAt) > formatNow());
+    }
+
     function renderDate() {
       const d = new Date();
       const days = ["일", "월", "화", "수", "목", "금", "토"];
@@ -1210,10 +1218,13 @@
       renderTabs();
       renderLoadBar();
 
-      const all = articles.slice().sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+      const unlocked = isUnlocked();
+      const all = articles
+        .filter(a => unlocked || !isScheduled(a))
+        .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
       const filtered = currentCat === "전체" ? all : all.filter(a => a.category === currentCat);
 
-      const breakingItem = all.find(a => a.breaking || a.category === "속보");
+      const breakingItem = all.find(a => !isScheduled(a) && (a.breaking || a.category === "속보"));
       const tickerBar = document.querySelector(".ticker-bar");
       const tickerEl = document.getElementById("tickerText");
       if (breakingItem) {
@@ -1259,6 +1270,7 @@
       leadEl.onclick = () => openReader(lead.id);
       leadEl.innerHTML = `
         <div class="tag-row">
+          ${isScheduled(lead) ? `<span class="badge exclusive">⏰ 예약 · ${escapeHtml(lead.createdAt)}</span>` : ''}
           ${lead.breaking ? '<span class="badge breaking">속보</span>' : ''}
           <span class="badge">${escapeHtml(lead.category)}</span>
           ${mediaBadgeHtml(leadMedia)}
@@ -1285,6 +1297,7 @@
         el.onclick = () => openReader(art.id);
         el.innerHTML = `
           <div class="tag-row">
+            ${isScheduled(art) ? `<span class="badge exclusive">⏰ 예약 · ${escapeHtml(art.createdAt)}</span>` : ''}
             ${art.breaking ? '<span class="badge breaking">속보</span>' : ''}
             <span class="badge">${escapeHtml(art.category)}</span>
             ${mediaBadgeHtml(m)}
@@ -1425,6 +1438,7 @@
         document.getElementById("inputCat").value = article.category;
         document.getElementById("inputReporter").value = article.reporter;
         document.getElementById("inputBreaking").checked = !!article.breaking;
+        document.getElementById("inputScheduleAt").value = isScheduled(article) ? String(article.createdAt).replace(" ", "T").slice(0, 16) : "";
         document.getElementById("inputBody").value = article.body;
         pendingMedia = article.media ? Object.assign({}, article.media) : null;
       } else {
@@ -1434,6 +1448,7 @@
         document.getElementById("inputCat").value = currentCat === "전체" ? "속보" : currentCat;
         document.getElementById("inputReporter").value = "";
         document.getElementById("inputBreaking").checked = false;
+        document.getElementById("inputScheduleAt").value = "";
         document.getElementById("inputBody").value = "";
         pendingMedia = null;
       }
@@ -1722,6 +1737,8 @@
         return;
       }
 
+      const schedRaw = document.getElementById("inputScheduleAt").value.trim();
+      const createdAtVal = schedRaw ? schedRaw.replace("T", " ").slice(0, 16) : (prev && !isScheduled(prev) ? prev.createdAt : formatNow());
       const payload = {
         id,
         title,
@@ -1729,7 +1746,7 @@
         author: document.getElementById("inputReporter").value.trim() || "JTMBC 편집국",
         summary: excerpt(body),
         body,
-        created_at: prev ? prev.createdAt : formatNow(),
+        created_at: createdAtVal,
         likes: prev ? (prev.likes || 0) : 0,
         media_name: pendingMedia ? (pendingMedia.name || "") : "",
         media_type: pendingMedia ? (pendingMedia.type || "") : "",
@@ -1779,6 +1796,9 @@
     renderDate();
     render();
     loadArticles();
+    setInterval(() => {
+      if (articles.some(isScheduled)) render();
+    }, 30000);
 
   </script>
 </body>
