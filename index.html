@@ -984,7 +984,7 @@
             </div>
             <div class="field">
               <label for="inputReporter">기자</label>
-              <input type="text" id="inputReporter" value="JTMBC 기자" required />
+              <input type="text" id="inputReporter" placeholder="기자 이름 입력 (예: 홍길동 기자)" required />
             </div>
           </div>
           <label class="check-line">
@@ -1429,7 +1429,7 @@
         document.getElementById("editId").value = "";
         document.getElementById("inputTitle").value = "";
         document.getElementById("inputCat").value = currentCat === "전체" ? "속보" : currentCat;
-        document.getElementById("inputReporter").value = "JTMBC 기자";
+        document.getElementById("inputReporter").value = "";
         document.getElementById("inputBreaking").checked = false;
         document.getElementById("inputBody").value = "";
         pendingMedia = null;
@@ -1714,7 +1714,7 @@
         id,
         title,
         cat: document.getElementById("inputCat").value,
-        author: document.getElementById("inputReporter").value.trim() || "JTMBC 기자",
+        author: document.getElementById("inputReporter").value.trim() || "JTMBC 편집국",
         summary: excerpt(body),
         body,
         created_at: prev ? prev.createdAt : formatNow(),
