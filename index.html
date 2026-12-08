@@ -2602,7 +2602,6 @@
         summary: excerpt(body),
         body,
         created_at: createdDisplay,
-        likes: prev ? (prev.likes || 0) : 0,
         media_name: pendingMedia ? (pendingMedia.name || "") : "",
         media_type: pendingMedia ? (pendingMedia.type || "") : "",
         media_data: pendingMedia ? (pendingMedia.dataUrl || "") : "",
@@ -2624,13 +2623,14 @@
             body: JSON.stringify(payload)
           });
         } else {
+          payload.likes = 0;
           await api("articles", {
             method: "POST",
             headers: { Prefer: "return=representation" },
             body: JSON.stringify([payload])
           });
         }
-        const updated = rowToArticle(payload);
+        const updated = rowToArticle(Object.assign({}, payload, { likes: prev ? (prev.likes || 0) : 0 }));
         const idx = articles.findIndex(a => a.id === id);
         if (idx >= 0) articles[idx] = updated;
         else articles.push(updated);
