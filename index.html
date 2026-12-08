@@ -1020,6 +1020,17 @@
       .admin-row { flex-direction: column; }
       .admin-btns { max-width: 100%; justify-content: flex-start; }
     }
+    .site-footer {
+      max-width: 1120px;
+      margin: 28px auto 0;
+      padding: 20px 18px calc(32px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      color: var(--ink-3);
+      font-size: 12.5px;
+      line-height: 1.65;
+      text-align: center;
+    }
+    .site-footer strong { color: var(--ink-2); font-weight: 800; display: block; margin-bottom: 4px; }
   </style>
 </head>
 <body>
@@ -1097,6 +1108,12 @@
       </div>
     </aside>
   </main>
+
+  <footer class="site-footer">
+    <strong>⚠️ 본 콘텐츠는 가상의 사건을 바탕으로 제작된 창작 뉴스입니다.</strong>
+    본 기사에 등장하는 인물, 기관, 장소 및 사건은 모두 허구이며 실제 사건이나 사실과 무관합니다.<br />
+    본 콘텐츠는 뉴스 보도 형식을 활용한 창작·시뮬레이션 목적으로 제작되었습니다.
+  </footer>
 
   <!-- Reader Modal -->
   <div class="modal-backdrop" id="readerModal">
