@@ -999,6 +999,7 @@
       </div>
       <div id="deskEditorControls" style="display:none; flex-direction:column; gap:8px;">
         <button class="btn-outline" id="deskAdminBtn" type="button" style="width:100%; display:none;">🛡️ 관리자 패널</button>
+        <button class="btn-outline" id="changePwBtn" type="button" style="width:100%;">🔑 비밀번호 변경</button>
         <button class="btn-outline" id="deskLogoutBtn" type="button" style="width:100%;">로그아웃</button>
       </div>
     </aside>
@@ -1231,6 +1232,34 @@
           </div>
           <div class="form-error" id="formError"></div>
           <button class="btn-submit" type="submit">JTMBC에 발행하기</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 비밀번호 변경 -->
+  <div class="modal-backdrop" id="pwModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-header-title">🔑 비밀번호 변경</span>
+        <button class="btn-close" id="closePwBtn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="pwForm">
+          <div class="field">
+            <label for="pwCurrent">현재 비밀번호</label>
+            <input type="password" id="pwCurrent" autocomplete="current-password" required />
+          </div>
+          <div class="field">
+            <label for="pwNew">새 비밀번호</label>
+            <input type="password" id="pwNew" autocomplete="new-password" placeholder="6자 이상" required />
+          </div>
+          <div class="field">
+            <label for="pwNew2">새 비밀번호 확인</label>
+            <input type="password" id="pwNew2" autocomplete="new-password" required />
+          </div>
+          <div class="form-error" id="pwError"></div>
+          <button class="btn-submit" type="submit" id="pwSubmitBtn">비밀번호 변경</button>
         </form>
       </div>
     </div>
@@ -1509,6 +1538,28 @@
       }
       await loadArticles();
       toast("로그아웃했어요.");
+    }
+
+    async function changePassword(currentPw, nextPw) {
+      await authFetch("token?grant_type=password", {
+        method: "POST",
+        body: JSON.stringify({ email: session ? session.email : "", password: currentPw })
+      });
+      const res = await fetch(SUPABASE_URL + "/auth/v1/user", {
+        method: "PUT",
+        headers: {
+          apikey: SUPABASE_KEY,
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + session.access_token
+        },
+        body: JSON.stringify({ password: nextPw })
+      });
+      const text = await res.text();
+      if (!res.ok) {
+        let msg = "비밀번호를 변경하지 못했어요.";
+        try { const j = JSON.parse(text); msg = j.msg || j.message || j.error_description || msg; } catch (_) {}
+        throw new Error(authMessage(msg));
+      }
     }
 
     /* ---------------- 화면: 헤더/데스크 ---------------- */
@@ -2459,6 +2510,45 @@
         toast(wantReporter ? "가입 완료! 기자 승인을 기다려 주세요." : "가입 완료! 바로 로그인됐어요.");
       } catch (ex) {
         fail(ex.message || "가입에 실패했어요.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = original;
+      }
+    };
+
+    function openPwModal() {
+      if (!isLoggedIn()) { openAuthModal("login"); return; }
+      document.getElementById("pwForm").reset();
+      const err = document.getElementById("pwError");
+      if (err) { err.textContent = ""; err.classList.remove("show"); }
+      document.getElementById("pwModal").classList.add("open");
+    }
+    function closePwModal() { document.getElementById("pwModal").classList.remove("open"); }
+
+    document.getElementById("changePwBtn").onclick = openPwModal;
+    document.getElementById("closePwBtn").onclick = closePwModal;
+    document.getElementById("pwModal").onclick = (e) => { if (e.target.id === "pwModal") closePwModal(); };
+
+    document.getElementById("pwForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const cur = document.getElementById("pwCurrent").value;
+      const n1 = document.getElementById("pwNew").value;
+      const n2 = document.getElementById("pwNew2").value;
+      const err = document.getElementById("pwError");
+      const btn = document.getElementById("pwSubmitBtn");
+      err.classList.remove("show");
+      if (n1.length < 6) { err.textContent = "새 비밀번호는 6자 이상이어야 합니다."; err.classList.add("show"); return; }
+      if (n1 !== n2) { err.textContent = "새 비밀번호가 서로 다릅니다."; err.classList.add("show"); return; }
+      btn.disabled = true;
+      const original = btn.textContent;
+      btn.textContent = "변경 중…";
+      try {
+        await changePassword(cur, n1);
+        closePwModal();
+        toast("비밀번호를 변경했어요. 다음 로그인부터 새 비밀번호를 쓰세요.");
+      } catch (ex) {
+        err.textContent = ex.message || "비밀번호를 변경하지 못했어요.";
+        err.classList.add("show");
       } finally {
         btn.disabled = false;
         btn.textContent = original;
