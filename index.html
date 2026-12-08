@@ -957,6 +957,15 @@
     .app-attach { font-size: 11.5px; margin-top: 8px; }
     .app-btns { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
     .apply-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .apply-gate { border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); padding: 18px 16px; text-align: center; margin-bottom: 10px; }
+    .apply-gate .gate-ico { font-size: 22px; line-height: 1; margin-bottom: 8px; }
+    .apply-gate .gate-title { font-size: 14px; font-weight: 900; color: var(--ink); }
+    .apply-gate .gate-desc { font-size: 12px; color: var(--ink-3); margin-top: 5px; line-height: 1.5; }
+    .apply-gate .gate-btns { display: flex; gap: 8px; margin-top: 13px; }
+    .apply-gate .gate-btns > button { flex: 1 1 0; width: auto; margin: 0; }
+    .apply-gate.blocked { background: rgba(255, 23, 40, 0.06); border-color: rgba(255, 23, 40, 0.35); }
+    .apply-gate.blocked .gate-title { color: var(--brand-red); }
+    #loginModal.open, #signupModal.open { z-index: 80; }
     .recruit-notes-public { margin: 8px 0 0; padding-left: 16px; font-size: 12px; color: var(--ink-2); line-height: 1.7; }
     .recruit-notes-public li { margin: 0; }
     .app-score { font-size: 11.5px; font-weight: 800; color: var(--brand-blue); margin-top: 6px; }
@@ -1261,7 +1270,7 @@
       <div class="modal-body">
         <div class="recruit-hero">
           <h3>JTMBC 기자 채용</h3>
-          <p>JTMBC 디지털 뉴스룸에서 함께할 기자를 찾습니다. 누구나 지원할 수 있어요.</p>
+          <p>JTMBC 디지털 뉴스룸에서 함께할 기자를 찾습니다. 로그인한 회원만 지원할 수 있어요.</p>
         </div>
         <div class="recruit-facts">
           <div class="recruit-fact"><div class="k">채용 기간</div><div class="v">상시 채용</div></div>
@@ -1283,7 +1292,21 @@
         <div class="recruit-note">위 5개 항목으로 평가합니다. 자세한 배점과 합격 기준은 내부 채점기준에 따릅니다.</div>
 
         <div class="recruit-section-title">✍️ 지원하기</div>
-        <form id="applyForm">
+        <div class="apply-gate" id="applyGateGuest" style="display:none;">
+          <div class="gate-ico">🔐</div>
+          <div class="gate-title">로그인 후 지원할 수 있습니다.</div>
+          <div class="gate-desc">JTMBC 회원으로 로그인하면 지원서를 작성해 제출할 수 있어요.</div>
+          <div class="gate-btns">
+            <button class="btn-submit" id="applyGateLogin" type="button">로그인</button>
+            <button class="btn-outline" id="applyGateSignup" type="button">회원가입</button>
+          </div>
+        </div>
+        <div class="apply-gate blocked" id="applyGateBlocked" style="display:none;">
+          <div class="gate-ico">⛔</div>
+          <div class="gate-title">차단된 계정은 지원할 수 없습니다.</div>
+          <div class="gate-desc">계정 상태는 관리자에게 문의해 주세요.</div>
+        </div>
+        <form id="applyForm" style="display:none;">
           <div class="apply-grid">
             <div class="field">
               <label for="applyName">이름 (학번·이름)</label>
@@ -1785,6 +1808,8 @@
           tip.innerHTML = "<strong>회원</strong>으로 로그인했어요. 기사를 읽고 공감·댓글을 남길 수 있습니다. 기자로 활동하려면 관리자에게 승인을 요청해 주세요.";
         }
       }
+
+      applyRecruitGate();
     }
 
     /* ---------------- 기사 ---------------- */
@@ -2672,6 +2697,7 @@
 
     function openRecruit() {
       document.getElementById("recruitModal").classList.add("open");
+      applyRecruitGate();
       if (isStaff()) {
         loadRubric();
         loadApplicants();
@@ -2683,6 +2709,33 @@
 
     function closeRecruit() {
       document.getElementById("recruitModal").classList.remove("open");
+    }
+
+    /* 지원 폼 진입 조건: 로그인한 활성 회원만 (비로그인 → 로그인 안내 / 차단 → 차단 안내) */
+    function canApply() {
+      return !!(isLoggedIn() && me && !me.blocked);
+    }
+
+    function prefillApplyForm() {
+      if (!me) return;
+      const nameEl = document.getElementById("applyName");
+      const contactEl = document.getElementById("applyContact");
+      if (nameEl && !nameEl.value.trim() && me.real_name) nameEl.value = me.real_name;
+      if (contactEl && !contactEl.value.trim() && me.phone) contactEl.value = me.phone;
+    }
+
+    function applyRecruitGate() {
+      const form = document.getElementById("applyForm");
+      const guest = document.getElementById("applyGateGuest");
+      const blocked = document.getElementById("applyGateBlocked");
+      if (!form || !guest || !blocked) return;
+      const allowed = canApply();
+      const loggedIn = isLoggedIn();
+      form.style.display = allowed ? "block" : "none";
+      guest.style.display = loggedIn ? "none" : "block";
+      blocked.style.display = loggedIn && me && me.blocked ? "block" : "none";
+      if (allowed) prefillApplyForm();
+      else showApplyError("");
     }
 
     async function loadRubric() {
@@ -2957,6 +3010,8 @@
 
     document.getElementById("recruitBtn").onclick = openRecruit;
     document.getElementById("closeRecruitBtn").onclick = closeRecruit;
+    document.getElementById("applyGateLogin").onclick = () => openAuthModal("login");
+    document.getElementById("applyGateSignup").onclick = () => openAuthModal("signup");
     document.getElementById("recruitModal").onclick = (e) => { if (e.target.id === "recruitModal") closeRecruit(); };
     document.getElementById("closeGradeBtn").onclick = closeGrade;
     document.getElementById("gradeModal").onclick = (e) => { if (e.target.id === "gradeModal") closeGrade(); };
@@ -3000,6 +3055,11 @@
     document.getElementById("applyForm").onsubmit = async (e) => {
       e.preventDefault();
       showApplyError("");
+      if (!canApply()) {
+        applyRecruitGate();
+        toast(isLoggedIn() ? "차단된 계정은 지원할 수 없습니다." : "로그인 후 지원할 수 있습니다.");
+        return;
+      }
       const name = document.getElementById("applyName").value.trim();
       const contact = document.getElementById("applyContact").value.trim();
       const motivation = document.getElementById("applyMotivation").value.trim();
