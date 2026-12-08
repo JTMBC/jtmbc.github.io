@@ -190,6 +190,131 @@
       cursor: pointer;
     }
 
+    /* 🔥 Popular Articles */
+    .popular-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .popular-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 16px 14px;
+    }
+
+    .popular-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .popular-title {
+      font-family: "Do Hyeon", "Pretendard", sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .popular-sub {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+
+    .popular-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .popular-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 11px;
+      cursor: pointer;
+    }
+
+    .popular-card:active {
+      background: var(--surface);
+    }
+
+    .popular-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .popular-rank {
+      font-family: "Do Hyeon", "Pretendard", sans-serif;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--grad);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .popular-cat {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brand-red);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .popular-name {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .popular-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    @media (max-width: 620px) {
+      .popular-list {
+        display: flex;
+        overflow-x: auto;
+        scrollbar-width: none;
+        min-width: 0;
+      }
+
+      .popular-list::-webkit-scrollbar {
+        display: none;
+      }
+
+      .popular-card {
+        min-width: 76%;
+      }
+    }
+
     /* Category Tabs */
     .cats-wrap {
       background: var(--surface);
@@ -1068,6 +1193,16 @@
     </div>
   </div>
 
+  <section class="popular-wrap" id="popularSection" style="display:none;" aria-label="인기 기사">
+    <div class="popular-inner">
+      <div class="popular-head">
+        <h2 class="popular-title">🔥 인기 기사</h2>
+        <span class="popular-sub">조회수 + 공감×3 + 댓글×5</span>
+      </div>
+      <div class="popular-list" id="popularList"></div>
+    </div>
+  </section>
+
   <nav class="cats-wrap">
     <div class="cats" id="catTabs"></div>
   </nav>
@@ -1128,6 +1263,7 @@
         <div class="reader-meta">
           <span id="readerReporter"></span>
           <span id="readerTime"></span>
+          <span id="readerStats"></span>
         </div>
         <div class="reader-media" id="readerMedia"></div>
         <div class="reader-content" id="readerContent"></div>
@@ -1503,6 +1639,7 @@
     const SESSION_KEY = "jtmbc_session_v2";
     const LIKED_PREFIX = "jtmbc_liked_";
     const CLIKED_PREFIX = "jtmbc_cliked_";
+    const VIEWED_PREFIX = "jtmbc_viewed_";
     const CATEGORIES = ["전체", "속보", "신문 지면", "정치", "경제", "사회", "문화·연예", "스포츠"];
 
     const safeLocal = {
@@ -1622,6 +1759,7 @@
     /* ---------------- 상태 ---------------- */
     let articles = [];
     let comments = [];
+    let commentCounts = {};
     let currentCat = "전체";
     let activeArticleId = null;
     let pendingMedia = null;
@@ -1662,6 +1800,7 @@
         body: r.body || "",
         createdAt: r.created_at || "",
         likes: typeof r.likes === "number" ? r.likes : 0,
+        views: typeof r.views === "number" ? r.views : 0,
         breaking: !!r.breaking,
         authorId: r.author_id || null,
         scheduledAt: r.scheduled_at || null,
@@ -1837,14 +1976,78 @@
       loadError = "";
       render();
       try {
-        const rows = await api("articles?select=id,title,cat,author,summary,body,created_at,likes,breaking,media_name,media_type,media_data,author_id,scheduled_at&order=created_at.desc");
+        const [rows, commentRows] = await Promise.all([
+          api("articles?select=id,title,cat,author,summary,body,created_at,likes,views,breaking,media_name,media_type,media_data,author_id,scheduled_at&order=created_at.desc"),
+          api("comments?select=article_id").catch(() => [])
+        ]);
         articles = (rows || []).map(rowToArticle);
+        const counts = {};
+        (commentRows || []).forEach(c => {
+          if (c && c.article_id) counts[c.article_id] = (counts[c.article_id] || 0) + 1;
+        });
+        commentCounts = counts;
       } catch (err) {
         loadError = err.message || "기사를 불러오지 못했어요.";
       } finally {
         loading = false;
         render();
       }
+    }
+
+    function commentCountOf(id) {
+      return commentCounts[id] || 0;
+    }
+
+    function popularityScore(art) {
+      return (art.views || 0) + (art.likes || 0) * 3 + commentCountOf(art.id) * 5;
+    }
+
+    /* 🔥 인기 기사: 공개 기사 중 인기 점수(조회 + 공감×3 + 댓글×5) 상위 3건, 동점이면 최신순 */
+    function renderPopular(all) {
+      const wrap = document.getElementById("popularSection");
+      const list = document.getElementById("popularList");
+      if (!wrap || !list) return;
+
+      const ranked = (all || [])
+        .filter(a => !isScheduled(a))
+        .sort((a, b) => {
+          const diff = popularityScore(b) - popularityScore(a);
+          if (diff !== 0) return diff;
+          return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+        })
+        .slice(0, 3);
+
+      if (loading || ranked.length === 0) {
+        wrap.style.display = "none";
+        list.innerHTML = "";
+        return;
+      }
+
+      wrap.style.display = "block";
+      list.innerHTML = "";
+      ranked.forEach((art, i) => {
+        const card = document.createElement("div");
+        card.className = "popular-card";
+        card.setAttribute("role", "button");
+        card.tabIndex = 0;
+        card.onclick = () => openReader(art.id);
+        card.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openReader(art.id); }
+        };
+        card.innerHTML = `
+          <div class="popular-top">
+            <span class="popular-rank">${i + 1}</span>
+            <span class="popular-cat">${escapeHtml(art.breaking ? "속보" : art.category)}</span>
+          </div>
+          <p class="popular-name">${escapeHtml(art.title)}</p>
+          <div class="popular-stats">
+            <span>👁️ ${art.views || 0}</span>
+            <span>❤️ ${art.likes || 0}</span>
+            <span>💬 ${commentCountOf(art.id)}</span>
+          </div>
+        `;
+        list.appendChild(card);
+      });
     }
 
     function findArticle(id) {
@@ -1945,6 +2148,8 @@
       document.getElementById("statBreaking").textContent = all.filter(a => a.breaking).length;
       document.getElementById("statLikes").textContent = all.reduce((sum, a) => sum + (a.likes || 0), 0);
 
+      renderPopular(all);
+
       const leadBox = document.getElementById("leadContainer");
       const listBox = document.getElementById("articleList");
       leadBox.innerHTML = "";
@@ -1984,7 +2189,7 @@
         <p class="lead-summary">${escapeHtml(lead.summary || excerpt(lead.body))}</p>
         <div class="meta-line">
           <span>${escapeHtml(lead.reporter)} · ${escapeHtml(lead.createdAt)}</span>
-          <span>❤️ ${lead.likes || 0}</span>
+          <span>👁️ ${lead.views || 0} · ❤️ ${lead.likes || 0} · 💬 ${commentCountOf(lead.id)}</span>
         </div>
       `;
       leadBox.appendChild(leadEl);
@@ -2011,7 +2216,7 @@
           <p class="article-excerpt">${escapeHtml(art.summary || excerpt(art.body))}</p>
           <div class="meta-line">
             <span>${escapeHtml(art.reporter)} · ${escapeHtml(art.createdAt)}</span>
-            <span>❤️ ${art.likes || 0}</span>
+            <span>👁️ ${art.views || 0} · ❤️ ${art.likes || 0} · 💬 ${commentCountOf(art.id)}</span>
           </div>
         `;
         listBox.appendChild(el);
@@ -2020,6 +2225,30 @@
 
     function hasLiked(id) { return safeLocal.get(LIKED_PREFIX + id) === "1"; }
     function hasCommentLiked(id) { return safeLocal.get(CLIKED_PREFIX + id) === "1"; }
+
+    /* 조회수 +1 (같은 브라우저 세션에서는 기사당 1회만 집계) */
+    function countView(art) {
+      if (!art || !art.id) return;
+      const key = VIEWED_PREFIX + art.id;
+      let seen = null;
+      try { seen = window.sessionStorage.getItem(key); } catch (_) { seen = null; }
+      if (seen === "1") return;
+      try { window.sessionStorage.setItem(key, "1"); } catch (_) {}
+      api("rpc/jtmbc_increment_views", {
+        method: "POST",
+        body: JSON.stringify({ p_article_id: art.id })
+      }).then(result => {
+        const next = (typeof result === "number") ? result : (Array.isArray(result) ? result[0] : null);
+        if (typeof next !== "number") return;
+        art.views = next;
+        const statsEl = document.getElementById("readerStats");
+        if (statsEl && activeArticleId === art.id) statsEl.textContent = `👁️ ${next}`;
+        render();
+      }).catch(() => {
+        /* 집계 실패는 읽기를 막지 않음 */
+        try { window.sessionStorage.removeItem(key); } catch (_) {}
+      });
+    }
 
     function updateLikeUI(art) {
       const btn = document.getElementById("likeBtn");
@@ -2084,6 +2313,9 @@
 
       document.getElementById("readerContent").textContent = art.body;
       updateLikeUI(art);
+      const statsEl = document.getElementById("readerStats");
+      if (statsEl) statsEl.textContent = `👁️ ${art.views || 0}`;
+      countView(art);
 
       const editBtn = document.getElementById("editBtn");
       const delBtn = document.getElementById("askDeleteBtn");
@@ -2192,7 +2424,10 @@
           }])
         });
         if (input) input.value = "";
-        await loadComments(activeArticleId);
+        const targetId = activeArticleId;
+        commentCounts[targetId] = (commentCounts[targetId] || 0) + 1;
+        await loadComments(targetId);
+        render();
         toast("댓글을 남겼어요.");
       } catch (err) {
         toast("댓글 등록 실패: " + (err.message || ""));
@@ -2220,9 +2455,14 @@
 
     async function deleteComment(commentId) {
       if (!confirm("이 댓글을 삭제할까요?")) return;
+      const target = comments.find(c => c.id === commentId);
       try {
         await api("comments?id=eq." + encodeURIComponent(commentId), { method: "DELETE" });
         comments = comments.filter(c => c.id !== commentId);
+        if (target && target.article_id) {
+          commentCounts[target.article_id] = Math.max(0, (commentCounts[target.article_id] || 0) - 1);
+          render();
+        }
         renderComments();
         if (adminTab === "reports" && document.getElementById("adminModal").classList.contains("open")) refreshAdmin();
         toast("댓글을 삭제했어요.");
@@ -3453,7 +3693,7 @@
             body: JSON.stringify([payload])
           });
         }
-        const updated = rowToArticle(Object.assign({}, payload, { likes: prev ? (prev.likes || 0) : 0 }));
+        const updated = rowToArticle(Object.assign({}, payload, { likes: prev ? (prev.likes || 0) : 0, views: prev ? (prev.views || 0) : 0 }));
         const idx = articles.findIndex(a => a.id === id);
         if (idx >= 0) articles[idx] = updated;
         else articles.push(updated);
