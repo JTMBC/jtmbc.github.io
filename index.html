@@ -846,6 +846,7 @@
     .role-badge.role-blocked { background: rgba(255, 23, 40, 0.12); color: var(--brand-red); }
     .link-btn { border: none; background: none; color: var(--brand-blue); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; padding: 0; text-decoration: underline; }
     .auth-switch { margin-top: 14px; text-align: center; font-size: 13px; color: var(--ink-2); }
+    .auth-note { margin-top: 12px; font-size: 12px; line-height: 1.5; color: var(--ink-3); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
 
     .field input[type="password"],
     .field input[type="tel"],
@@ -954,7 +955,11 @@
     .app-status.accepted { background: rgba(35, 71, 245, 0.12); color: var(--brand-blue); }
     .app-status.rejected { background: rgba(255, 23, 40, 0.1); color: var(--brand-red); }
     .app-body { font-size: 12.5px; color: var(--ink-2); margin-top: 8px; white-space: pre-wrap; word-break: break-word; }
-    .app-attach { font-size: 11.5px; margin-top: 8px; }
+    .app-attach { font-size: 11.5px; margin-top: 8px; display: flex; gap: 5px; flex-wrap: wrap; }
+    .app-attach-img-wrap { display: none; margin-top: 8px; }
+    .app-attach-img-wrap.show { display: block; }
+    .app-attach-img-wrap img { width: 100%; max-height: 70vh; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .app-attach-img-wrap.zoom img { max-height: none; width: auto; max-width: 100%; }
     .app-btns { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
     .apply-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .apply-gate { border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); padding: 18px 16px; text-align: center; margin-bottom: 10px; }
@@ -1200,10 +1205,7 @@
               <input type="password" id="suPassword2" autocomplete="new-password" placeholder="다시 입력" required />
             </div>
           </div>
-          <label class="check-line">
-            <input type="checkbox" id="suReporter" />
-            <span>기자로 활동 신청 (관리자 승인 후 글쓰기 가능)</span>
-          </label>
+          <div class="auth-note">가입하면 일반 회원으로 시작합니다. 기자 권한은 채용공고에 지원해 채점 합격하면 자동으로 부여됩니다.</div>
           <div class="form-error" id="signupError"></div>
           <button class="btn-submit" type="submit" id="signupSubmitBtn">가입하기</button>
         </form>
@@ -1288,6 +1290,7 @@
         <ul class="recruit-notes-public">
           <li>* AI 사용 시 0점</li>
           <li>* 모든 채점기준에는 최하점(0점)이 있음.</li>
+          <li>* 지원서는 반드시 종이에 자필로 작성한 뒤 사진(이미지)으로 찍어 올려 주세요.</li>
         </ul>
         <div class="recruit-note">위 5개 항목으로 평가합니다. 자세한 배점과 합격 기준은 내부 채점기준에 따릅니다.</div>
 
@@ -1318,14 +1321,14 @@
             </div>
           </div>
           <div class="field">
-            <label for="applyMotivation">지원 동기 / 자기소개 (작성 글)</label>
-            <textarea id="applyMotivation" maxlength="20000" placeholder="지원 동기와 자기소개, 작성한 글을 적어 주세요." required></textarea>
+            <label for="applyMotivation">한 줄 메모 (선택)</label>
+            <textarea id="applyMotivation" maxlength="20000" placeholder="간단한 메모가 있으면 적어 주세요. (선택)"></textarea>
           </div>
           <div class="field">
-            <label for="applyFile">첨부 (선택 · 이미지/PDF)</label>
+            <label for="applyFile">자필 지원서 사진 <span style="color:var(--brand-red); font-weight:900;">(필수 · 이미지)</span></label>
             <div class="upload-box">
-              <input type="file" id="applyFile" accept="image/*,application/pdf,.pdf" />
-              <div class="upload-hint">작성한 글·기사 이미지나 PDF가 있으면 함께 올려 주세요. (PDF 2.5MB 이하)</div>
+              <input type="file" id="applyFile" accept="image/*" required />
+              <div class="upload-hint"><b>지원서는 반드시 종이에 자필로 작성한 뒤 사진(이미지)으로 찍어 올려 주세요.</b> PDF·문서 파일은 접수되지 않습니다.</div>
               <div class="upload-preview" id="applyPreview">
                 <span id="applyFileName" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
                 <button class="btn-outline" id="applyFileClear" type="button" style="padding:5px 10px; font-size:12px;">제거</button>
@@ -1714,8 +1717,7 @@
           data: {
             username,
             real_name: payload.realName,
-            phone: payload.phone,
-            want_reporter: !!payload.wantReporter
+            phone: payload.phone
           }
         })
       });
@@ -2335,7 +2337,7 @@
       if (!isAdmin()) { toast("관리자만 열 수 있습니다."); return; }
       document.getElementById("adminModal").classList.add("open");
       await refreshAdmin();
-      if (adminPendingTotal === 0 && adminReportTotal > 0) setAdminTab("reports");
+      if (adminPendingTotal === 0) setAdminTab(adminReportTotal > 0 ? "reports" : "members");
       else setAdminTab("pending");
     }
 
@@ -2352,8 +2354,11 @@
       try {
         const rows = await api("profiles?select=id,username,real_name,phone,role,created_at&role=eq.pending_reporter&order=created_at.asc");
         applyAdminBadgeCounts((rows || []).length, adminReportTotal, adminAppTotal);
+        const tabBtn = document.querySelector('.admin-tab[data-tab="pending"]');
+        if (tabBtn) tabBtn.style.display = (rows && rows.length) ? "" : "none";
         if (!rows || rows.length === 0) {
-          box.innerHTML = '<div class="admin-empty">기자 승인을 기다리는 회원이 없습니다.</div>';
+          box.innerHTML = '<div class="admin-empty">기자 승인을 기다리는 회원이 없습니다. 기자 권한은 이제 채용공고 지원 → 채점 합격 시 자동으로 부여됩니다.</div>';
+          if (adminTab === "pending") setAdminTab("members");
           return;
         }
         box.innerHTML = "";
@@ -2808,13 +2813,21 @@
           const body = document.createElement("div"); body.className = "app-body"; body.textContent = r.motivation || "";
           el.appendChild(body);
 
-          if (r.attachment_name) {
+          if (r.attachment_name || r.attachment_type) {
             const att = document.createElement("div"); att.className = "app-attach";
+            const holder = document.createElement("div"); holder.className = "app-attach-img-wrap";
+            if (r.attachment_type === "image") {
+              const view = document.createElement("button");
+              view.type = "button"; view.className = "admin-btn ok";
+              view.textContent = "🖼️ 자필 지원서 보기";
+              view.onclick = () => toggleAttachmentPreview(r.id, holder, view);
+              att.appendChild(view);
+            }
             const dl = document.createElement("button");
             dl.type = "button"; dl.className = "admin-btn";
             dl.textContent = "📎 " + r.attachment_name + " 내려받기";
             dl.onclick = () => downloadAttachment(r.id, r.attachment_name);
-            att.appendChild(dl); el.appendChild(att);
+            att.appendChild(dl); el.appendChild(att); el.appendChild(holder);
           }
 
           if (typeof r.total_score === "number" || r.ai_used) {
@@ -2858,6 +2871,32 @@
         if (isAdmin()) updateAdminAlerts(false);
       } catch (e) {
         toast("지원서를 삭제하지 못했어요: " + (e.message || ""));
+      }
+    }
+
+    async function toggleAttachmentPreview(id, holder, btn) {
+      if (holder.dataset.loaded === "1") {
+        const on = holder.classList.toggle("show");
+        btn.textContent = on ? "🖼️ 사진 접기" : "🖼️ 자필 지원서 보기";
+        return;
+      }
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = "불러오는 중…";
+      try {
+        const rows = await api("job_applications?select=attachment_data&id=eq." + encodeURIComponent(id));
+        const dataUrl = rows && rows[0] && rows[0].attachment_data;
+        if (!dataUrl) { toast("첨부 이미지를 찾지 못했어요."); return; }
+        const img = document.createElement("img");
+        img.src = dataUrl; img.alt = "자필 지원서";
+        img.onclick = () => holder.classList.toggle("zoom");
+        holder.innerHTML = ""; holder.appendChild(img);
+        holder.dataset.loaded = "1"; holder.classList.add("show");
+        btn.textContent = "🖼️ 사진 접기";
+      } catch (e) {
+        toast("첨부 이미지를 불러오지 못했어요: " + (e.message || ""));
+      } finally {
+        btn.disabled = false;
+        if (btn.textContent === "불러오는 중…") btn.textContent = orig;
       }
     }
 
@@ -2973,6 +3012,9 @@
       }
       const btn = document.getElementById("gradeSaveBtn");
       const original = btn.textContent;
+      const passLine = Number((rubricMeta || {}).pass_score || 0);
+      const totalNow = gradeAi ? 0 : rubricItems.reduce((s, it) => s + (gradeSel[it.id] ? Number(gradeSel[it.id].score) : 0), 0);
+      const willPass = !gradeAi && rubricItems.every(it => gradeSel[it.id]) && totalNow >= passLine;
       btn.disabled = true; btn.textContent = "저장 중…";
       try {
         await api("job_applications?id=eq." + encodeURIComponent(gradeTargetId), {
@@ -2981,7 +3023,7 @@
           body: JSON.stringify({ scores: gradeAi ? {} : gradeSel, ai_used: gradeAi })
         });
         closeGrade();
-        toast("채점을 저장했어요.");
+        toast(willPass ? "합격 처리되어 기자 권한이 자동 부여됐어요." : "채점을 저장했어요.");
         await loadApplicants();
         if (isAdmin()) updateAdminAlerts(false);
       } catch (e) {
@@ -3022,24 +3064,14 @@
       showApplyError("");
       const file = e.target.files && e.target.files[0];
       if (!file) { pendingApplyFile = null; updateApplyPreview(); return; }
-      const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
       const isImg = file.type.startsWith("image/");
-      if (!isPdf && !isImg) {
-        showApplyError("PDF 또는 이미지 파일만 올릴 수 있어요.");
+      if (!isImg) {
+        showApplyError("자필 지원서는 사진(이미지)만 올릴 수 있어요. PDF·문서 파일은 접수되지 않습니다.");
         e.target.value = ""; pendingApplyFile = null; updateApplyPreview(); return;
       }
       try {
-        if (isImg) {
-          const dataUrl = await compressImage(file);
-          pendingApplyFile = { name: file.name, type: "image", dataUrl };
-        } else {
-          if (file.size > 2.5 * 1024 * 1024) {
-            showApplyError("PDF 용량이 너무 커요(2.5MB 이하). 용량을 줄여서 올려 주세요.");
-            e.target.value = ""; pendingApplyFile = null; updateApplyPreview(); return;
-          }
-          const dataUrl = await readAsDataUrl(file);
-          pendingApplyFile = { name: file.name, type: "pdf", dataUrl };
-        }
+        const dataUrl = await compressImage(file);
+        pendingApplyFile = { name: file.name, type: "image", dataUrl };
         updateApplyPreview();
       } catch (err) {
         showApplyError(err.message || "파일 처리 중 오류가 났어요.");
@@ -3065,7 +3097,10 @@
       const motivation = document.getElementById("applyMotivation").value.trim();
       if (!name) { showApplyError("이름(학번·이름)을 입력해 주세요."); return; }
       if (!contact) { showApplyError("연락처를 입력해 주세요."); return; }
-      if (!motivation) { showApplyError("지원 동기/자기소개를 입력해 주세요."); return; }
+      if (!pendingApplyFile || pendingApplyFile.type !== "image" || !pendingApplyFile.dataUrl) {
+        showApplyError("자필로 작성한 지원서 사진(이미지)을 반드시 올려 주세요.");
+        return;
+      }
       const btn = document.getElementById("applySubmitBtn");
       const original = btn.textContent;
       btn.disabled = true; btn.textContent = "제출 중…";
@@ -3166,7 +3201,6 @@
       const username = document.getElementById("suUsername").value.trim().toLowerCase();
       const password = document.getElementById("suPassword").value;
       const password2 = document.getElementById("suPassword2").value;
-      const wantReporter = document.getElementById("suReporter").checked;
 
       const fail = (msg) => { err.textContent = msg; err.classList.add("show"); };
       err.classList.remove("show");
@@ -3185,11 +3219,11 @@
           body: JSON.stringify({ p_username: username })
         });
         if (available === false) throw new Error("이미 사용 중인 아이디입니다.");
-        await signUp({ realName, phone: phoneRaw, username, password, wantReporter });
+        await signUp({ realName, phone: phoneRaw, username, password });
         closeAuthModals();
         document.getElementById("signupForm").reset();
         await loadArticles();
-        toast(wantReporter ? "가입 완료! 기자 승인을 기다려 주세요." : "가입 완료! 바로 로그인됐어요.");
+        toast("가입 완료! 바로 로그인됐어요. 기자 권한은 채용공고 합격 시 자동으로 드려요.");
       } catch (ex) {
         fail(ex.message || "가입에 실패했어요.");
       } finally {
