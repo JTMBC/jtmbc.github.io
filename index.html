@@ -917,6 +917,68 @@
     }
     .admin-tab .notif-badge { margin-left: 4px; }
 
+    /* ===== 채용공고 ===== */
+    #recruitBtn { padding: 7px 11px; font-size: 12px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+    .recruit-hero { border-radius: 14px; padding: 16px; background: var(--grad); color: #fff; margin-bottom: 14px; }
+    .recruit-hero h3 { margin: 0 0 5px; font-size: 18px; font-weight: 900; letter-spacing: -0.3px; }
+    .recruit-hero p { margin: 0; font-size: 12.5px; opacity: 0.94; line-height: 1.5; }
+    .recruit-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .recruit-fact { padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+    .recruit-fact .k { font-size: 11px; font-weight: 800; color: var(--ink-3); }
+    .recruit-fact .v { font-size: 13.5px; font-weight: 800; margin-top: 2px; }
+    .recruit-section-title { font-size: 14px; font-weight: 900; margin: 18px 0 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .recruit-section-title small { font-size: 11px; font-weight: 700; color: var(--ink-3); }
+    .recruit-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .recruit-chip { font-size: 12px; font-weight: 800; padding: 6px 11px; border-radius: 999px; background: rgba(35, 71, 245, 0.08); color: var(--brand-blue); border: 1px solid rgba(35, 71, 245, 0.2); }
+    .recruit-note { font-size: 11.5px; color: var(--ink-3); margin-top: 8px; line-height: 1.5; }
+    .recruit-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: var(--surface); }
+    .rubric-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-bottom: 8px; }
+    .rubric-title { font-size: 15px; font-weight: 900; }
+    .rubric-notes { font-size: 11.5px; color: var(--ink-2); display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; font-weight: 700; }
+    .rubric-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.rubric { border-collapse: collapse; width: 100%; min-width: 660px; font-size: 11.5px; line-height: 1.45; }
+    table.rubric th, table.rubric td { border: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+    table.rubric th { background: var(--surface-2); font-weight: 900; text-align: center; }
+    table.rubric td.item { font-weight: 900; white-space: nowrap; background: var(--surface-2); }
+    table.rubric .score { display: inline-block; min-width: 18px; text-align: center; font-weight: 900; color: var(--brand-blue); background: rgba(35, 71, 245, 0.09); border-radius: 6px; padding: 1px 5px; margin-right: 3px; }
+    .rubric-sum { display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 900; margin-top: 10px; }
+    .rubric-sum span { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+    .rubric-warn { margin-top: 10px; background: rgba(255, 23, 40, 0.08); border: 1.5px solid rgba(255, 23, 40, 0.45); color: var(--brand-red); font-weight: 900; font-size: 13px; text-align: center; padding: 11px 10px; border-radius: 10px; }
+    .app-row { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+    .app-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+    .app-main { min-width: 0; }
+    .app-name { font-size: 13.5px; font-weight: 900; }
+    .app-meta { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+    .app-status { font-size: 11px; font-weight: 900; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+    .app-status.pending { background: rgba(255, 90, 31, 0.12); color: var(--brand-orange); }
+    .app-status.accepted { background: rgba(35, 71, 245, 0.12); color: var(--brand-blue); }
+    .app-status.rejected { background: rgba(255, 23, 40, 0.1); color: var(--brand-red); }
+    .app-body { font-size: 12.5px; color: var(--ink-2); margin-top: 8px; white-space: pre-wrap; word-break: break-word; }
+    .app-attach { font-size: 11.5px; margin-top: 8px; }
+    .app-btns { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
+    .apply-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .recruit-notes-public { margin: 8px 0 0; padding-left: 16px; font-size: 12px; color: var(--ink-2); line-height: 1.7; }
+    .recruit-notes-public li { margin: 0; }
+    .app-score { font-size: 11.5px; font-weight: 800; color: var(--brand-blue); margin-top: 6px; }
+    .app-score.fail { color: var(--brand-red); }
+    .grade-item { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; margin-bottom: 7px; }
+    .grade-item-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 900; margin-bottom: 6px; }
+    .grade-item-head .cur { color: var(--brand-blue); font-weight: 900; }
+    .grade-opts { display: flex; gap: 5px; flex-wrap: wrap; }
+    .grade-opt { flex: 1 1 0; min-width: 62px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-family: inherit; font-size: 11.5px; font-weight: 800; padding: 7px 4px; border-radius: 8px; cursor: pointer; }
+    .grade-opt.active { background: var(--brand-blue); border-color: var(--brand-blue); color: #fff; }
+    .grade-opt:disabled { opacity: 0.45; cursor: not-allowed; }
+    .grade-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); flex-wrap: wrap; }
+    .grade-total { font-size: 12px; font-weight: 800; color: var(--ink-2); display: flex; align-items: baseline; gap: 5px; }
+    .grade-total b { font-size: 23px; color: var(--ink); }
+    .grade-verdict { font-size: 13px; font-weight: 900; padding: 6px 12px; border-radius: 999px; background: var(--line); color: var(--ink-2); }
+    .grade-verdict.pass { background: rgba(35, 71, 245, 0.12); color: var(--brand-blue); }
+    .grade-verdict.fail { background: rgba(255, 23, 40, 0.1); color: var(--brand-red); }
+    @media (max-width: 560px) {
+      .apply-grid { grid-template-columns: 1fr; }
+      .recruit-facts { grid-template-columns: 1fr; }
+    }
+
     /* ===== 토스트 ===== */
     .toast {
       position: fixed;
@@ -959,6 +1021,7 @@
         </div>
       </div>
       <div class="top-actions">
+        <button class="btn-outline" id="recruitBtn" type="button">📢 채용공고</button>
         <div class="auth-slot" id="authGuest">
           <button class="btn-outline" id="loginBtn" type="button" style="padding:7px 11px; font-size:12px; border-radius:999px;">로그인</button>
           <button class="btn-outline" id="signupBtn" type="button" style="padding:7px 11px; font-size:12px; border-radius:999px;">회원가입</button>
@@ -1184,6 +1247,105 @@
         <div class="admin-pane" id="adminPending" style="display:block;"></div>
         <div class="admin-pane" id="adminMembers"></div>
         <div class="admin-pane" id="adminReports"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 채용공고 -->
+  <div class="modal-backdrop" id="recruitModal">
+    <div class="modal-sheet wide">
+      <div class="modal-header">
+        <span class="modal-header-title">📢 채용공고</span>
+        <button class="btn-close" id="closeRecruitBtn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="recruit-hero">
+          <h3>JTMBC 기자 채용</h3>
+          <p>JTMBC 디지털 뉴스룸에서 함께할 기자를 찾습니다. 누구나 지원할 수 있어요.</p>
+        </div>
+        <div class="recruit-facts">
+          <div class="recruit-fact"><div class="k">채용 기간</div><div class="v">상시 채용</div></div>
+          <div class="recruit-fact"><div class="k">결과 발표</div><div class="v">지원 후 1주일 이내 개인 통보</div></div>
+        </div>
+
+        <div class="recruit-section-title">🧪 평가 항목</div>
+        <div class="recruit-chips">
+          <span class="recruit-chip">정확성</span>
+          <span class="recruit-chip">객관성</span>
+          <span class="recruit-chip">성실성</span>
+          <span class="recruit-chip">전문성</span>
+          <span class="recruit-chip">가독성</span>
+        </div>
+        <ul class="recruit-notes-public">
+          <li>* AI 사용 시 0점</li>
+          <li>* 모든 채점기준에는 최하점(0점)이 있음.</li>
+        </ul>
+        <div class="recruit-note">위 5개 항목으로 평가합니다. 자세한 배점과 합격 기준은 내부 채점기준에 따릅니다.</div>
+
+        <div class="recruit-section-title">✍️ 지원하기</div>
+        <form id="applyForm">
+          <div class="apply-grid">
+            <div class="field">
+              <label for="applyName">이름 (학번·이름)</label>
+              <input type="text" id="applyName" maxlength="80" placeholder="예: 20201 홍길동" required />
+            </div>
+            <div class="field">
+              <label for="applyContact">연락처</label>
+              <input type="tel" id="applyContact" maxlength="40" placeholder="예: 010-1234-5678" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="applyMotivation">지원 동기 / 자기소개 (작성 글)</label>
+            <textarea id="applyMotivation" maxlength="20000" placeholder="지원 동기와 자기소개, 작성한 글을 적어 주세요." required></textarea>
+          </div>
+          <div class="field">
+            <label for="applyFile">첨부 (선택 · 이미지/PDF)</label>
+            <div class="upload-box">
+              <input type="file" id="applyFile" accept="image/*,application/pdf,.pdf" />
+              <div class="upload-hint">작성한 글·기사 이미지나 PDF가 있으면 함께 올려 주세요. (PDF 2.5MB 이하)</div>
+              <div class="upload-preview" id="applyPreview">
+                <span id="applyFileName" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+                <button class="btn-outline" id="applyFileClear" type="button" style="padding:5px 10px; font-size:12px;">제거</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-error" id="applyError"></div>
+          <button class="btn-submit" id="applySubmitBtn" type="submit">지원서 제출</button>
+        </form>
+
+        <div id="recruitStaffSection" style="display:none;">
+          <div class="recruit-section-title">🔒 채점기준표 <small>기자·관리자 전용</small></div>
+          <div id="rubricBox"></div>
+        </div>
+
+        <div id="recruitAppsSection" style="display:none;">
+          <div class="recruit-section-title">👥 지원자 목록 <small id="appCount"></small></div>
+          <div id="applicantBox"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 채점 (관리자 전용) -->
+  <div class="modal-backdrop" id="gradeModal" style="z-index:70;">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-header-title" id="gradeTitle">📝 채점</span>
+        <button class="btn-close" id="closeGradeBtn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="recruit-note" id="gradeMetaNote" style="margin:0 0 10px;"></div>
+        <div id="gradeRows"></div>
+        <label class="check-line" style="margin-top:12px;">
+          <input type="checkbox" id="gradeAI" />
+          <span>AI 사용 적발 (전체 0점 처리)</span>
+        </label>
+        <div class="grade-summary">
+          <div class="grade-total"><span>총점</span><b id="gradeTotal">0</b><span id="gradeMax">/ 0</span></div>
+          <div class="grade-verdict" id="gradeVerdict">미채점</div>
+        </div>
+        <div class="form-error" id="gradeError"></div>
+        <button class="btn-submit" id="gradeSaveBtn" type="button">채점 저장</button>
       </div>
     </div>
   </div>
@@ -1605,7 +1767,7 @@
       if (deskControls) deskControls.style.display = loggedIn ? "flex" : "none";
       const deskAdminBtn = document.getElementById("deskAdminBtn");
       if (deskAdminBtn) deskAdminBtn.style.display = isAdmin() ? "flex" : "none";
-      if (!isAdmin()) applyAdminBadgeCounts(0, 0);
+      if (!isAdmin()) applyAdminBadgeCounts(0, 0, 0);
 
       const tip = document.getElementById("deskTip");
       if (tip) {
@@ -2091,11 +2253,13 @@
 
     let adminPendingTotal = 0;
     let adminReportTotal = 0;
+    let adminAppTotal = 0;
 
-    function applyAdminBadgeCounts(pendingCnt, reportCnt) {
+    function applyAdminBadgeCounts(pendingCnt, reportCnt, appCnt) {
       adminPendingTotal = pendingCnt;
       adminReportTotal = reportCnt;
-      const total = pendingCnt + reportCnt;
+      adminAppTotal = appCnt || 0;
+      const total = pendingCnt + reportCnt + adminAppTotal;
       ["adminAlertBadge", "deskAdminAlertBadge"].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -2112,23 +2276,31 @@
         rEl.textContent = String(reportCnt);
         rEl.className = reportCnt > 0 ? "notif-badge" : "";
       }
+      const aEl = document.getElementById("appCountBadge");
+      if (aEl) {
+        aEl.textContent = String(adminAppTotal);
+        aEl.className = adminAppTotal > 0 ? "notif-badge" : "";
+      }
     }
 
     async function updateAdminAlerts(showNotice) {
-      if (!isAdmin()) { applyAdminBadgeCounts(0, 0); return; }
+      if (!isAdmin()) { applyAdminBadgeCounts(0, 0, 0); return; }
       try {
-        const [pRows, rRows] = await Promise.all([
+        const [pRows, rRows, aRows] = await Promise.all([
           api("profiles?select=id&role=eq.pending_reporter"),
-          api("reports?select=id&status=eq.pending")
+          api("reports?select=id&status=eq.pending"),
+          api("job_applications?select=id&status=eq.pending")
         ]);
         const pCnt = (pRows || []).length;
         const rCnt = (rRows || []).length;
-        applyAdminBadgeCounts(pCnt, rCnt);
-        const total = pCnt + rCnt;
+        const aCnt = (aRows || []).length;
+        applyAdminBadgeCounts(pCnt, rCnt, aCnt);
+        const total = pCnt + rCnt + aCnt;
         if (showNotice && total > 0) {
           const parts = [];
           if (pCnt > 0) parts.push("기자 신청 " + pCnt + "건");
           if (rCnt > 0) parts.push("신고 " + rCnt + "건");
+          if (aCnt > 0) parts.push("지원서 " + aCnt + "건");
           toast("🔔 확인할 알림이 있어요 (" + parts.join(" · ") + ")");
         }
       } catch (_) {}
@@ -2154,7 +2326,7 @@
       const box = document.getElementById("adminPending");
       try {
         const rows = await api("profiles?select=id,username,real_name,phone,role,created_at&role=eq.pending_reporter&order=created_at.asc");
-        applyAdminBadgeCounts((rows || []).length, adminReportTotal);
+        applyAdminBadgeCounts((rows || []).length, adminReportTotal, adminAppTotal);
         if (!rows || rows.length === 0) {
           box.innerHTML = '<div class="admin-empty">기자 승인을 기다리는 회원이 없습니다.</div>';
           return;
@@ -2270,7 +2442,7 @@
       const box = document.getElementById("adminReports");
       try {
         const rows = await api("reports?select=id,target_type,target_id,target_preview,reason,status,created_at&status=eq.pending&order=created_at.desc");
-        applyAdminBadgeCounts(adminPendingTotal, (rows || []).length);
+        applyAdminBadgeCounts(adminPendingTotal, (rows || []).length, adminAppTotal);
         if (!rows || rows.length === 0) {
           box.innerHTML = '<div class="admin-empty">처리할 신고가 없습니다.</div>';
           return;
@@ -2475,6 +2647,392 @@
     document.getElementById("clearFileBtn").onclick = () => {
       pendingMedia = null;
       updateUploadPreview();
+    };
+
+    /* ---------------- 채용공고 ---------------- */
+    const RECRUIT_STATUS_LABEL = { pending: "검토중", passed: "합격", failed: "불합격" };
+    let rubricMeta = null;
+    let rubricItems = [];
+    let rubricLoaded = false;
+    let pendingApplyFile = null;
+    let gradeTargetId = null;
+    let gradeSel = {};
+    let gradeAi = false;
+
+    async function fetchRubric(force) {
+      if (rubricLoaded && !force) return;
+      const [metaRows, itemRows] = await Promise.all([
+        api("recruit_rubric_meta?select=title,note_ai,note_min,summary_top,summary_bottom,warning,pass_score,max_total,min_total&id=eq.1"),
+        api("recruit_rubric?select=*&order=sort_order.asc")
+      ]);
+      rubricMeta = (metaRows && metaRows[0]) || null;
+      rubricItems = itemRows || [];
+      rubricLoaded = true;
+    }
+
+    function openRecruit() {
+      document.getElementById("recruitModal").classList.add("open");
+      if (isStaff()) {
+        loadRubric();
+        loadApplicants();
+      } else {
+        document.getElementById("recruitStaffSection").style.display = "none";
+        document.getElementById("recruitAppsSection").style.display = "none";
+      }
+    }
+
+    function closeRecruit() {
+      document.getElementById("recruitModal").classList.remove("open");
+    }
+
+    async function loadRubric() {
+      const sec = document.getElementById("recruitStaffSection");
+      const box = document.getElementById("rubricBox");
+      if (!isStaff()) { sec.style.display = "none"; box.innerHTML = ""; return; }
+      sec.style.display = "block";
+      box.innerHTML = '<div class="admin-empty">채점기준표를 불러오는 중…</div>';
+      try {
+        await fetchRubric(true);
+        const meta = rubricMeta || {};
+        if (!rubricItems.length) {
+          box.innerHTML = '<div class="admin-empty">채점기준표가 아직 등록되지 않았습니다.</div>';
+          return;
+        }
+        const cell = (s, d) => '<td><span class="score">' + escapeHtml(String(s)) + '</span>' + escapeHtml(String(d || "")) + '</td>';
+        const sum = [meta.summary_top].concat(String(meta.summary_bottom || "").split("·"))
+          .map(s => String(s || "").trim()).filter(Boolean)
+          .map(s => '<span>' + escapeHtml(s) + '</span>').join("");
+        box.innerHTML =
+          '<div class="recruit-card">' +
+            '<div class="rubric-head"><div class="rubric-title">' + escapeHtml(meta.title || "채점기준표") + '</div></div>' +
+            '<div class="rubric-notes"><span>' + escapeHtml(meta.note_ai || "") + '</span><span>' + escapeHtml(meta.note_min || "") + '</span></div>' +
+            '<div class="rubric-scroll"><table class="rubric">' +
+              '<thead><tr><th>항목 (배점)</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody>' +
+              rubricItems.map(it => '<tr>' +
+                '<td class="item">' + escapeHtml(it.item_name) + ' (' + escapeHtml(String(it.max_score)) + ')</td>' +
+                cell(it.grade_a_score, it.grade_a_desc) + cell(it.grade_b_score, it.grade_b_desc) +
+                cell(it.grade_c_score, it.grade_c_desc) + cell(it.grade_d_score, it.grade_d_desc) +
+              '</tr>').join("") +
+              '</tbody></table></div>' +
+            '<div class="rubric-sum">' + sum + '</div>' +
+            (meta.warning ? '<div class="rubric-warn">' + escapeHtml(meta.warning) + '</div>' : '') +
+          '</div>';
+      } catch (err) {
+        box.innerHTML = '<div class="admin-empty">채점기준표를 불러오지 못했어요: ' + escapeHtml(err.message || "") + '</div>';
+      }
+    }
+
+    async function loadApplicants() {
+      const sec = document.getElementById("recruitAppsSection");
+      const box = document.getElementById("applicantBox");
+      const cnt = document.getElementById("appCount");
+      if (!isStaff()) { sec.style.display = "none"; box.innerHTML = ""; if (cnt) cnt.textContent = ""; return; }
+      sec.style.display = "block";
+      box.innerHTML = '<div class="admin-empty">지원자 목록을 불러오는 중…</div>';
+      try {
+        if (!rubricLoaded) { try { await fetchRubric(false); } catch (_) {} }
+        const rows = await api("job_applications?select=id,name,contact,motivation,attachment_name,attachment_type,status,scores,total_score,ai_used,graded_at,created_at&order=created_at.desc");
+        const list = rows || [];
+        if (cnt) cnt.textContent = "(" + list.length + "명)";
+        if (!list.length) { box.innerHTML = '<div class="admin-empty">아직 접수된 지원서가 없습니다.</div>'; return; }
+        box.innerHTML = "";
+        list.forEach(r => {
+          const el = document.createElement("div");
+          el.className = "app-row";
+
+          const top = document.createElement("div"); top.className = "app-top";
+          const main = document.createElement("div"); main.className = "app-main";
+          const nm = document.createElement("div"); nm.className = "app-name"; nm.textContent = r.name || "";
+          const mt = document.createElement("div"); mt.className = "app-meta";
+          mt.textContent = (r.contact || "") + " · 지원 " + formatStamp(r.created_at);
+          main.appendChild(nm); main.appendChild(mt);
+          const st = document.createElement("span");
+          st.className = "app-status " + (r.status || "pending");
+          st.textContent = RECRUIT_STATUS_LABEL[r.status] || r.status || "";
+          top.appendChild(main); top.appendChild(st);
+          el.appendChild(top);
+
+          const body = document.createElement("div"); body.className = "app-body"; body.textContent = r.motivation || "";
+          el.appendChild(body);
+
+          if (r.attachment_name) {
+            const att = document.createElement("div"); att.className = "app-attach";
+            const dl = document.createElement("button");
+            dl.type = "button"; dl.className = "admin-btn";
+            dl.textContent = "📎 " + r.attachment_name + " 내려받기";
+            dl.onclick = () => downloadAttachment(r.id, r.attachment_name);
+            att.appendChild(dl); el.appendChild(att);
+          }
+
+          if (typeof r.total_score === "number" || r.ai_used) {
+            const sc = document.createElement("div");
+            sc.className = "app-score" + (r.status === "failed" ? " fail" : "");
+            const detail = rubricItems
+              .filter(it => r.scores && r.scores[it.id])
+              .map(it => it.item_name + " " + (r.scores[it.id].grade || "-") + "(" + r.scores[it.id].score + ")")
+              .join(" · ");
+            sc.textContent = (r.ai_used ? "AI 사용 적발 · 0점" : "채점 " + r.total_score + "점") +
+              (detail ? " · " + detail : "") + (r.graded_at ? " · " + formatStamp(r.graded_at) + " 채점" : "");
+            el.appendChild(sc);
+          }
+
+          if (isAdmin()) {
+            const btns = document.createElement("div"); btns.className = "app-btns";
+            const grade = document.createElement("button");
+            grade.type = "button"; grade.className = "admin-btn ok"; grade.textContent = "📝 채점하기";
+            grade.onclick = () => openGrade(r);
+            btns.appendChild(grade);
+            const del = document.createElement("button");
+            del.type = "button"; del.className = "admin-btn danger"; del.textContent = "삭제";
+            del.onclick = () => deleteApplication(r.id, r.name);
+            btns.appendChild(del);
+            el.appendChild(btns);
+          }
+          box.appendChild(el);
+        });
+      } catch (err) {
+        box.innerHTML = '<div class="admin-empty">지원자 목록을 불러오지 못했어요: ' + escapeHtml(err.message || "") + '</div>';
+      }
+    }
+
+    async function deleteApplication(id, name) {
+      if (!isAdmin()) { toast("관리자만 삭제할 수 있습니다."); return; }
+      if (!window.confirm((name || "이 지원서") + " 님의 지원서를 삭제할까요? 되돌릴 수 없습니다.")) return;
+      try {
+        await api("job_applications?id=eq." + encodeURIComponent(id), { method: "DELETE", headers: { Prefer: "return=minimal" } });
+        toast("지원서를 삭제했어요.");
+        await loadApplicants();
+        if (isAdmin()) updateAdminAlerts(false);
+      } catch (e) {
+        toast("지원서를 삭제하지 못했어요: " + (e.message || ""));
+      }
+    }
+
+    async function downloadAttachment(id, name) {
+      try {
+        const rows = await api("job_applications?select=attachment_data&id=eq." + encodeURIComponent(id));
+        const dataUrl = rows && rows[0] && rows[0].attachment_data;
+        if (!dataUrl) { toast("첨부 파일을 찾지 못했어요."); return; }
+        const blob = await (await fetch(dataUrl)).blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = name || "attachment";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+      } catch (e) {
+        toast("첨부를 내려받지 못했어요: " + (e.message || ""));
+      }
+    }
+
+    /* ---------------- 채점 (관리자 전용) ---------------- */
+    async function openGrade(app) {
+      if (!isAdmin()) { toast("관리자만 채점할 수 있습니다."); return; }
+      gradeTargetId = app.id;
+      gradeAi = !!app.ai_used;
+      gradeSel = {};
+      if (app.scores && typeof app.scores === "object") {
+        Object.keys(app.scores).forEach(k => {
+          const v = app.scores[k];
+          if (v && typeof v.score === "number") gradeSel[k] = { grade: v.grade || "", score: v.score };
+        });
+      }
+      document.getElementById("gradeTitle").textContent = "📝 채점 · " + (app.name || "");
+      document.getElementById("gradeError").classList.remove("show");
+      document.getElementById("gradeAI").checked = gradeAi;
+      document.getElementById("gradeModal").classList.add("open");
+      if (!rubricLoaded) {
+        document.getElementById("gradeRows").innerHTML = '<div class="admin-empty">채점기준표를 불러오는 중…</div>';
+        try { await fetchRubric(true); } catch (_) {}
+      }
+      renderGradeRows();
+    }
+
+    function closeGrade() {
+      document.getElementById("gradeModal").classList.remove("open");
+    }
+
+    function renderGradeRows() {
+      const box = document.getElementById("gradeRows");
+      const meta = rubricMeta || {};
+      document.getElementById("gradeMetaNote").textContent = [meta.note_ai, meta.note_min].filter(Boolean).join("  ");
+      document.getElementById("gradeMax").textContent = "/ " + String(meta.max_total || 0);
+      if (!rubricItems.length) {
+        box.innerHTML = '<div class="admin-empty">채점기준표를 불러오지 못했어요.</div>';
+        return;
+      }
+      box.innerHTML = "";
+      rubricItems.forEach(it => {
+        const wrap = document.createElement("div"); wrap.className = "grade-item";
+        const head = document.createElement("div"); head.className = "grade-item-head";
+        const nm = document.createElement("span"); nm.textContent = it.item_name + " (" + it.max_score + ")";
+        const cur = document.createElement("span"); cur.className = "cur";
+        const sel = gradeSel[it.id];
+        cur.textContent = sel ? (sel.grade ? sel.grade + " · " : "") + sel.score + "점" : "미선택";
+        if (gradeAi) cur.textContent = "0점";
+        head.appendChild(nm); head.appendChild(cur);
+        const opts = document.createElement("div"); opts.className = "grade-opts";
+        [
+          { g: "A", s: it.grade_a_score }, { g: "B", s: it.grade_b_score },
+          { g: "C", s: it.grade_c_score }, { g: "D", s: it.grade_d_score },
+          { g: "", s: 0, label: "최하(0)" }
+        ].forEach(c => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "grade-opt" + (sel && sel.score === c.s && (sel.grade || "") === c.g ? " active" : "");
+          b.textContent = c.label || (c.g + " (" + c.s + ")");
+          b.disabled = gradeAi;
+          b.onclick = () => {
+            gradeSel[it.id] = { grade: c.g, score: c.s };
+            renderGradeRows();
+          };
+          opts.appendChild(b);
+        });
+        wrap.appendChild(head); wrap.appendChild(opts); box.appendChild(wrap);
+      });
+      updateGradeSummary();
+    }
+
+    function updateGradeSummary() {
+      const meta = rubricMeta || {};
+      const pass = Number(meta.pass_score || 0);
+      const total = gradeAi ? 0 : rubricItems.reduce((s, it) => s + (gradeSel[it.id] ? Number(gradeSel[it.id].score) : 0), 0);
+      document.getElementById("gradeTotal").textContent = String(total);
+      const v = document.getElementById("gradeVerdict");
+      v.className = "grade-verdict";
+      const complete = gradeAi || rubricItems.every(it => gradeSel[it.id]);
+      if (gradeAi) { v.textContent = "0점 · 불합격 (AI 사용)"; v.classList.add("fail"); }
+      else if (!complete) { v.textContent = "미채점"; }
+      else if (total >= pass) { v.textContent = "합격 (기준 " + pass + "점)"; v.classList.add("pass"); }
+      else { v.textContent = "불합격 (기준 " + pass + "점)"; v.classList.add("fail"); }
+    }
+
+    async function saveGrade() {
+      if (!isAdmin() || !gradeTargetId) return;
+      const err = document.getElementById("gradeError");
+      err.classList.remove("show");
+      if (!gradeAi) {
+        const missing = rubricItems.filter(it => !gradeSel[it.id]);
+        if (missing.length) {
+          err.textContent = "모든 항목을 선택해 주세요. (" + missing.map(m => m.item_name).join(", ") + ")";
+          err.classList.add("show");
+          return;
+        }
+      }
+      const btn = document.getElementById("gradeSaveBtn");
+      const original = btn.textContent;
+      btn.disabled = true; btn.textContent = "저장 중…";
+      try {
+        await api("job_applications?id=eq." + encodeURIComponent(gradeTargetId), {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ scores: gradeAi ? {} : gradeSel, ai_used: gradeAi })
+        });
+        closeGrade();
+        toast("채점을 저장했어요.");
+        await loadApplicants();
+        if (isAdmin()) updateAdminAlerts(false);
+      } catch (e) {
+        err.textContent = "채점을 저장하지 못했어요: " + (e.message || "");
+        err.classList.add("show");
+      } finally {
+        btn.disabled = false; btn.textContent = original;
+      }
+    }
+
+    /* ---------------- 지원서 접수 ---------------- */
+    function updateApplyPreview() {
+      const pv = document.getElementById("applyPreview");
+      const nm = document.getElementById("applyFileName");
+      if (!pv) return;
+      nm.textContent = pendingApplyFile ? pendingApplyFile.name : "";
+      pv.classList.toggle("show", !!pendingApplyFile);
+    }
+
+    function showApplyError(msg) {
+      const el = document.getElementById("applyError");
+      if (!el) return;
+      el.textContent = msg || "";
+      el.classList.toggle("show", !!msg);
+    }
+
+    document.getElementById("recruitBtn").onclick = openRecruit;
+    document.getElementById("closeRecruitBtn").onclick = closeRecruit;
+    document.getElementById("recruitModal").onclick = (e) => { if (e.target.id === "recruitModal") closeRecruit(); };
+    document.getElementById("closeGradeBtn").onclick = closeGrade;
+    document.getElementById("gradeModal").onclick = (e) => { if (e.target.id === "gradeModal") closeGrade(); };
+    document.getElementById("gradeAI").onchange = (e) => { gradeAi = e.target.checked; renderGradeRows(); };
+    document.getElementById("gradeSaveBtn").onclick = saveGrade;
+
+    document.getElementById("applyFile").onchange = async (e) => {
+      showApplyError("");
+      const file = e.target.files && e.target.files[0];
+      if (!file) { pendingApplyFile = null; updateApplyPreview(); return; }
+      const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+      const isImg = file.type.startsWith("image/");
+      if (!isPdf && !isImg) {
+        showApplyError("PDF 또는 이미지 파일만 올릴 수 있어요.");
+        e.target.value = ""; pendingApplyFile = null; updateApplyPreview(); return;
+      }
+      try {
+        if (isImg) {
+          const dataUrl = await compressImage(file);
+          pendingApplyFile = { name: file.name, type: "image", dataUrl };
+        } else {
+          if (file.size > 2.5 * 1024 * 1024) {
+            showApplyError("PDF 용량이 너무 커요(2.5MB 이하). 용량을 줄여서 올려 주세요.");
+            e.target.value = ""; pendingApplyFile = null; updateApplyPreview(); return;
+          }
+          const dataUrl = await readAsDataUrl(file);
+          pendingApplyFile = { name: file.name, type: "pdf", dataUrl };
+        }
+        updateApplyPreview();
+      } catch (err) {
+        showApplyError(err.message || "파일 처리 중 오류가 났어요.");
+      }
+    };
+
+    document.getElementById("applyFileClear").onclick = () => {
+      pendingApplyFile = null;
+      document.getElementById("applyFile").value = "";
+      updateApplyPreview();
+    };
+
+    document.getElementById("applyForm").onsubmit = async (e) => {
+      e.preventDefault();
+      showApplyError("");
+      const name = document.getElementById("applyName").value.trim();
+      const contact = document.getElementById("applyContact").value.trim();
+      const motivation = document.getElementById("applyMotivation").value.trim();
+      if (!name) { showApplyError("이름(학번·이름)을 입력해 주세요."); return; }
+      if (!contact) { showApplyError("연락처를 입력해 주세요."); return; }
+      if (!motivation) { showApplyError("지원 동기/자기소개를 입력해 주세요."); return; }
+      const btn = document.getElementById("applySubmitBtn");
+      const original = btn.textContent;
+      btn.disabled = true; btn.textContent = "제출 중…";
+      try {
+        const payload = {
+          name: name,
+          contact: contact,
+          motivation: motivation,
+          attachment_name: pendingApplyFile ? pendingApplyFile.name : "",
+          attachment_type: pendingApplyFile ? pendingApplyFile.type : "",
+          attachment_data: pendingApplyFile ? pendingApplyFile.dataUrl : ""
+        };
+        await api("job_applications", {
+          method: "POST",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify([payload])
+        });
+        e.target.reset();
+        pendingApplyFile = null;
+        updateApplyPreview();
+        toast("지원서가 접수됐어요. 결과는 1주일 이내 개인 통보로 알려드립니다.");
+        if (isStaff()) { await loadApplicants(); if (isAdmin()) updateAdminAlerts(false); }
+      } catch (err) {
+        showApplyError("지원서를 제출하지 못했어요: " + (err.message || "잠시 뒤 다시 시도해 주세요."));
+      } finally {
+        btn.disabled = false; btn.textContent = original;
+      }
     };
 
     /* 로그인/회원가입 모달 */
