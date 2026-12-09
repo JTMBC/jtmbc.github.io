@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-TyJt6/aqJw+ML4I329qiFiFtyI9MTWoHr9KObtDNfes='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; frame-src 'self' blob:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-DgTf8Zs3iKIbKQecRUdWbOY6gqJWNg/dyrSIlXdE7QE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; frame-src 'self' blob:; form-action 'self'" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
@@ -1924,7 +1924,7 @@ const wrap=document.createElement("div");
 wrap.className="comment-reply-form";
 wrap.innerHTML=`
         <form>
-          <textarea maxlength="2000" placeholder="답글을 입력하세요. (최대 1000자)" required></textarea>
+          <textarea maxlength="2000" placeholder="답글을 입력하세요. (최대 2000자)" required></textarea>
           <div class="comment-reply-btns">
             <button type="submit" class="btn-submit" style="padding:8px 12px; font-size:12px;">답글 등록</button>
             <button type="button" class="btn-outline cmt-reply-cancel" style="padding:8px 12px; font-size:12px;">취소</button>
@@ -1942,7 +1942,6 @@ if(!isLoggedIn()||!me||me.blocked){toast("로그인 후 답글을 남길 수 있
 const ta=wrap.querySelector("textarea");
 const body=ta?ta.value.trim():"";
 if(!body||!activeArticleId)return;
-if(body.length>1000){toast("답글은 1000자까지 쓸 수 있어요. (현재 "+body.length+"자)");return;}
 const parentId=target.parent_id||target.id;
 const btn=wrap.querySelector('button[type="submit"]');
 if(btn){btn.disabled=true;btn.textContent="등록 중…";}
