@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-BuQ3izx0DNBz5TaRxPfUxtXPW3TXJHdLtAJBZvYXXB0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; frame-src 'self' blob:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-fdJCVwd0+bzvpwh9va+FLELeveM7R+a1XuE7gx5AXbo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; frame-src 'self' blob:; form-action 'self'" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
@@ -1527,6 +1527,7 @@ if(p.role!=="pre_reporter")btns.push('<button type="button" class="admin-btn ok"
 if(p.role!=="idea_provider")btns.push('<button type="button" class="admin-btn ok" data-act="provider">💡 아이디어 제공자</button>');
 if(p.role!=="reader")btns.push('<button type="button" class="admin-btn" data-act="reader">일반 회원으로</button>');
 btns.push('<button type="button" class="admin-btn" data-act="block">'+(p.blocked?"차단 해제":"차단")+'</button>');
+btns.push('<button type="button" class="admin-btn" data-act="resetpw">🔑 비번 초기화</button>');
 btns.push('<button type="button" class="admin-btn danger" data-act="delete">삭제</button>');
 }
 el.innerHTML=`
@@ -1544,6 +1545,7 @@ if(b("pre"))b("pre").onclick=()=>setMemberRole(p.id,"pre_reporter",p.real_name+"
 if(b("provider"))b("provider").onclick=()=>setMemberRole(p.id,"idea_provider",p.real_name+" 님을 아이디어 제공자로 지정했어요.");
 if(b("reader"))b("reader").onclick=()=>setMemberRole(p.id,"reader",p.real_name+" 님을 일반 회원으로 변경했어요.");
 if(b("block"))b("block").onclick=()=>setMemberBlocked(p.id,!p.blocked,p.real_name);
+if(b("resetpw"))b("resetpw").onclick=()=>resetMemberPassword(p.id,p.real_name);
 if(b("delete"))b("delete").onclick=()=>deleteMember(p.id,p.real_name);
 box.appendChild(el);
 });
@@ -1576,6 +1578,19 @@ toast(blocked?"차단했어요.":"차단을 해제했어요.");
 await refreshAdmin();
 }catch(err){
 toast("변경하지 못했어요: "+(err.message||""));
+}
+}
+async function resetMemberPassword(uid,name){
+if(!confirm(name+" 님의 비밀번호를 1234로 초기화할까요?"))return;
+try{
+await api("rpc/jtmbc_admin_reset_password",{
+method:"POST",
+body:JSON.stringify({target_user_id:uid})
+});
+toast("비밀번호가 1234로 초기화되었습니다.");
+await refreshAdmin();
+}catch(err){
+toast("초기화하지 못했어요: "+(err.message||""));
 }
 }
 async function deleteMember(uid,name){
