@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-LGg27I9ffN6nc6Z4W6PNxJD2hmkHsEC0JpPomlYKB+E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-1EMNIbppkbH1qBNAJHlSsBKELdcsoEjPKMPlZjG+mTE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
   <meta charset="UTF-8" />
   <script src="pdf.min.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -1887,6 +1887,7 @@ let pdfRenderTask=null;
 let pdfResizeTimer=null;
 let pdfSourceBytes=null;
 let pdfSourceUrl="";
+let renderedPdfWidth=0;
 function invalidatePdfRender(){
 pdfRenderToken+=1;
 if(pdfRenderTask){
@@ -1990,6 +1991,7 @@ await new Promise((r)=>requestAnimationFrame(r));
 if(!current())return;
 }
 if(width<80)width=320;
+renderedPdfWidth=width;
 const dpr=Math.min(Math.max(window.devicePixelRatio||1,1),2);
 for(let n=1;n<=total;n+=1){
 if(!current())return;
@@ -2037,7 +2039,9 @@ if(!(pdfSourceBytes&&pdfSourceBytes.length)&&!pdfSourceUrl)return;
 if(pdfResizeTimer)clearTimeout(pdfResizeTimer);
 pdfResizeTimer=setTimeout(()=>{
 pdfResizeTimer=null;
-if(!document.getElementById("pdfViewer"))return;
+const pagesWrap=document.getElementById("pdfPages");
+if(!pagesWrap)return;
+if(Math.abs(pagesWrap.clientWidth-renderedPdfWidth)<8)return;
 startPdfViewer(pdfSourceBytes,pdfSourceUrl);
 },250);
 }
