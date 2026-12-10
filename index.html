@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-TdaYbVLWKGZRZ4UD2T/+gtnbSh+9mhqISVQHz1S4+14='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-LGg27I9ffN6nc6Z4W6PNxJD2hmkHsEC0JpPomlYKB+E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
   <meta charset="UTF-8" />
   <script src="pdf.min.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -1934,6 +1934,18 @@ setTimeout(check,60);
 })();
 });
 }
+async function openPdfDocument(lib,payload,url){
+if(payload&&payload.length){
+try{
+return await lib.getDocument({data:payload,isEvalSupported:false}).promise;
+}catch(err){
+if(!url)throw err;
+}
+}
+if(!url)throw new Error("pdf-no-source");
+const fresh=await fetchPdfBytes(url);
+return lib.getDocument({data:fresh,isEvalSupported:false}).promise;
+}
 function pdfFallbackHtml(){
 return'<div class="pdf-fallback">⚠️ 이 브라우저에서는 PDF 미리보기를 표시하지 못했어요.<br />'
 +'아래 <b>PDF 열기 / 저장</b> 버튼으로 원문을 열어 주세요.</div>';
@@ -1957,9 +1969,9 @@ if(!(await waitForPdfjs(8000)))throw new Error("pdfjs-not-loaded");
 if(!current())return;
 const lib=window.pdfjsLib;
 lib.GlobalWorkerOptions.workerSrc="./pdf.worker.min.js";
-const data=bytes&&bytes.length?bytes:await fetchPdfBytes(url);
+const payload=bytes&&bytes.length?bytes.slice():null;
 if(!current())return;
-const doc=await lib.getDocument({data,isEvalSupported:false}).promise;
+const doc=await openPdfDocument(lib,payload,url);
 if(!current()){
 try{doc.destroy();}catch(_){}
 return;
