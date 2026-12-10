@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-bdRdweFyVrSYQQ1lcbjDlNcG8KJABakNtBYGGR7bNMI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; frame-src 'self' blob:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-e09Fz3axKh4rfa96C7Y7KnZmaheQQJpdX3yTeVW/Kec='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; frame-src 'self' blob:; form-action 'self'" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
@@ -1133,7 +1133,7 @@ el.innerHTML=`
             <div class="admin-sub">${escapeHtml(a.reporter||"")} · ${escapeHtml(a.createdAt||"")}</div>
           </div>
         `;
-if(isStaff()){
+if(isStaff()&&a.approvalStatus==="pending"){
 const btns=document.createElement("div");
 btns.className="admin-btns";
 const ok=document.createElement("button");
@@ -3657,7 +3657,7 @@ headers:{Prefer:"return=representation"},
 body:JSON.stringify([payload])
 });
 }
-const updated=rowToArticle(Object.assign({},payload,{likes:prev?(prev.likes||0):0,views:prev?(prev.views||0):0}));
+const updated=rowToArticle(Object.assign({},payload,{likes:prev?(prev.likes||0):0,views:prev?(prev.views||0):0,approval_status:isPreReporter()?"pending":(prev?prev.approvalStatus:"published")}));
 const idx=articles.findIndex(a=>a.id===id);
 if(idx>=0)articles[idx]=updated;
 else articles.push(updated);
