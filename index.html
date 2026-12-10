@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-vv1DtSR2biaeQapxdwCGO1ONwUjbxVDyEpbc6rd76cw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-lgWxtI8x7P2OCZ0EE7k5V4Bw4SUeyXD7fAupdYOh8RY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
   <meta charset="UTF-8" />
   <script src="pdf.min.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -658,6 +658,7 @@
           <div class="field">
             <label for="inputScheduleAt">발행 예약 (비워 두면 즉시 발행)</label>
             <input type="datetime-local" id="inputScheduleAt" />
+            <div class="upload-hint" id="scheduleAtHint"></div>
           </div>
           <div class="field">
             <label for="inputFile">신문 PDF · 이미지 첨부 (선택)</label>
@@ -1701,6 +1702,26 @@ const d=new Date(value);
 if(isNaN(d.getTime()))return"";
 const p=n=>String(n).padStart(2,"0");
 return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function threeMonthsAgoMidnight(base){
+const now=base?new Date(base):new Date();
+const target=new Date(now.getFullYear(),now.getMonth()-3,1);
+const lastDay=new Date(target.getFullYear(),target.getMonth()+1,0).getDate();
+return new Date(target.getFullYear(),target.getMonth(),Math.min(now.getDate(),lastDay),0,0,0,0);
+}
+function scheduleMinValue(base){
+const d=threeMonthsAgoMidnight(base);
+const p=n=>String(n).padStart(2,"0");
+return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T00:00`;
+}
+function applyScheduleMin(currentValue){
+const el=document.getElementById("inputScheduleAt");
+if(!el)return;
+const minVal=scheduleMinValue();
+const cur=String(currentValue||"").trim();
+el.min=(cur&&cur<minVal)?cur:minVal;
+const hint=document.getElementById("scheduleAtHint");
+if(hint)hint.textContent="오늘 기준 3달 전("+minVal.slice(0,10)+")부터 선택할 수 있어요.";
 }
 function formatNow(){
 const d=new Date();
@@ -2974,6 +2995,7 @@ document.getElementById("inputBody").value="";
 pendingMedia=null;
 document.getElementById("inputMediaCaption").value="";
 }
+applyScheduleMin(document.getElementById("inputScheduleAt").value);
 updateUploadPreview();
 const approvalNote=document.getElementById("editorApprovalNote");
 if(approvalNote)approvalNote.style.display=isPreReporter()?"block":"none";
@@ -3825,6 +3847,15 @@ if(scheduledAt&&isNaN(scheduledAt.getTime())){
 showFormError("발행 예약 시간을 다시 확인해 주세요.");
 return;
 }
+if(scheduledAt){
+const minDate=threeMonthsAgoMidnight();
+const unchangedPrev=!!(prev&&prev.scheduledAt&&toLocalInputValue(prev.scheduledAt)===schedRaw);
+if(!unchangedPrev&&scheduledAt.getTime()<minDate.getTime()){
+const p=n=>String(n).padStart(2,"0");
+showFormError("발행 예약 날짜는 3달 전("+minDate.getFullYear()+"-"+p(minDate.getMonth()+1)+"-"+p(minDate.getDate())+")부터만 선택할 수 있어요.");
+return;
+}
+}
 const createdDisplay=scheduledAt
 ?(()=>{const p=n=>String(n).padStart(2,"0");return`${scheduledAt.getFullYear()}-${p(scheduledAt.getMonth()+1)}-${p(scheduledAt.getDate())} ${p(scheduledAt.getHours())}:${p(scheduledAt.getMinutes())}`;})()
 :(prev&&!isScheduled(prev)?prev.createdAt:formatNow());
@@ -3895,6 +3926,7 @@ if(isAdmin())updateAdminAlerts(false);
 });
 async function boot(){
 renderDate();
+applyScheduleMin();
 session=loadStoredSession();
 if(session){
 try{
