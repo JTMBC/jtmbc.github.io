@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-lUqS/Ue786mVoSb93X+YEPduNug1ygVBTEiS6m8j68U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-vv1DtSR2biaeQapxdwCGO1ONwUjbxVDyEpbc6rd76cw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
   <meta charset="UTF-8" />
   <script src="pdf.min.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -673,6 +673,11 @@
               </div>
             </div>
           </div>
+          <div class="field" id="captionField" style="display:none;">
+            <label for="inputMediaCaption">사진 소개 (선택)</label>
+            <input type="text" id="inputMediaCaption" maxlength="200" placeholder="사진 설명이나 출처를 입력하세요" />
+            <div class="upload-hint">사진 아래에 이 문구가 표시됩니다. 비워 두면 파일 이름에서 확장자를 뺀 이름이 표시됩니다.</div>
+          </div>
           <div class="field">
             <label for="inputBody">본문</label>
             <textarea id="inputBody" placeholder="기사 내용을 입력하세요... (파일만 올릴 땐 한 줄 메모만 써도 돼요)" required></textarea>
@@ -882,6 +887,7 @@ reviewedAt:r.reviewed_at||null,
 media:r.media_data?{
 type:r.media_type||"image",
 name:r.media_name||"",
+caption:r.media_caption||"",
 dataUrl:r.media_data
 }:null
 };
@@ -1081,7 +1087,7 @@ loadError="";
 render();
 try{
 const[rows,commentRows]=await Promise.all([
-api("articles?select=id,title,cat,author,summary,body,created_at,likes,views,breaking,media_name,media_type,media_data,author_id,scheduled_at,approval_status,reviewed_at&order=created_at.desc"),
+api("articles?select=id,title,cat,author,summary,body,created_at,likes,views,breaking,media_name,media_type,media_data,media_caption,author_id,scheduled_at,approval_status,reviewed_at&order=created_at.desc"),
 api("comments?select=article_id").catch(()=>[])
 ]);
 articles=(rows||[]).map(rowToArticle);
@@ -1722,6 +1728,22 @@ render();
 wrap.appendChild(btn);
 });
 }
+const IMAGE_EXT_RE=/\.(?:jpe?g|png|gif|webp|avif|bmp|svg|heic|heif|tiff?)$/i;
+function stripImageExt(name){
+const s=String(name==null?"":name).trim();
+return s.replace(IMAGE_EXT_RE,"").trim();
+}
+function mediaCaptionText(media){
+if(!media)return"";
+const cap=String(media.caption==null?"":media.caption).trim();
+if(cap)return cap;
+return stripImageExt(media.name);
+}
+function mediaDownloadName(media){
+const raw=String((media&&media.name)||"").trim();
+if(!raw)return"jtmbc-image.jpg";
+return IMAGE_EXT_RE.test(raw)?raw:raw+".jpg";
+}
 function mediaBadgeHtml(media){
 if(!media)return"";
 return media.type==="pdf"
@@ -2075,10 +2097,10 @@ if(media.type==="image"){
 const imgSrc=safeImageUrl(media.dataUrl);
 if(imgSrc){
 mediaBox.innerHTML=`
-            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(media.name||'기사 이미지')}" />
+            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(mediaCaptionText(media)||'기사 이미지')}" />
             <div class="media-bar">
-              <span>${escapeHtml(media.name||'첨부 이미지')}</span>
-              <a class="btn-outline" style="text-decoration:none; padding:5px 10px; font-size:12px;" href="${escapeHtml(imgSrc)}" download="${escapeHtml(media.name||'jtmbc-image.jpg')}">저장</a>
+              <span>${escapeHtml(mediaCaptionText(media))}</span>
+              <a class="btn-outline" style="text-decoration:none; padding:5px 10px; font-size:12px;" href="${escapeHtml(imgSrc)}" download="${escapeHtml(mediaDownloadName(media))}">저장</a>
             </div>
           `;
 }
@@ -2886,12 +2908,17 @@ function updateUploadPreview(){
 const box=document.getElementById("uploadPreview");
 const thumb=document.getElementById("uploadThumb");
 const nameEl=document.getElementById("uploadName");
+const captionInput=document.getElementById("inputMediaCaption");
+const captionField=document.getElementById("captionField");
+if(captionField)captionField.style.display=
+(pendingMedia&&pendingMedia.type==="image")?"block":"none";
 if(!pendingMedia){
 box.classList.remove("show");
 thumb.style.display="none";
 thumb.src="";
 nameEl.textContent="";
 document.getElementById("inputFile").value="";
+if(captionInput)captionInput.value="";
 return;
 }
 box.classList.add("show");
@@ -2934,6 +2961,7 @@ document.getElementById("inputScheduleAt").value=article.scheduledAt
 ?toLocalInputValue(article.scheduledAt):"";
 document.getElementById("inputBody").value=article.body;
 pendingMedia=article.media?Object.assign({},article.media):null;
+document.getElementById("inputMediaCaption").value=pendingMedia?mediaCaptionText(pendingMedia):"";
 }else{
 document.getElementById("editorHeading").textContent="새 기사 작성";
 document.getElementById("editId").value="";
@@ -2944,6 +2972,7 @@ document.getElementById("inputBreaking").checked=false;
 document.getElementById("inputScheduleAt").value="";
 document.getElementById("inputBody").value="";
 pendingMedia=null;
+document.getElementById("inputMediaCaption").value="";
 }
 updateUploadPreview();
 const approvalNote=document.getElementById("editorApprovalNote");
@@ -3810,6 +3839,9 @@ created_at:createdDisplay,
 media_name:pendingMedia?(pendingMedia.name||""):"",
 media_type:pendingMedia?(pendingMedia.type||""):"",
 media_data:pendingMedia?(pendingMedia.dataUrl||""):"",
+media_caption:(pendingMedia&&pendingMedia.type==="image")
+?String(document.getElementById("inputMediaCaption").value||"").trim().slice(0,200)
+:"",
 breaking:document.getElementById("inputBreaking").checked,
 author_id:prev?prev.authorId:(session?session.user_id:null),
 scheduled_at:scheduledAt?scheduledAt.toISOString():null
