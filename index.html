@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-lgWxtI8x7P2OCZ0EE7k5V4Bw4SUeyXD7fAupdYOh8RY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-5CLNQ8WC9XYyi9wBkAwePIxtRJqCjksKLR9DPYHuwvU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
   <meta charset="UTF-8" />
   <script src="pdf.min.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -3924,6 +3924,19 @@ loadBanners();
 if(isAdmin())updateAdminAlerts(false);
 }
 });
+(function bindScheduleRangeNotice(){
+const el=document.getElementById("inputScheduleAt");
+if(!el)return;
+el.addEventListener("invalid",(ev)=>{
+if(el.validity&&el.validity.rangeUnderflow){
+ev.preventDefault();
+showFormError("발행 예약 날짜는 3달 전("+scheduleMinValue().slice(0,10)+")부터만 선택할 수 있어요.");
+}
+});
+el.addEventListener("input",()=>{
+if(!(el.validity&&el.validity.rangeUnderflow))showFormError("");
+});
+})();
 async function boot(){
 renderDate();
 applyScheduleMin();
