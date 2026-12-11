@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-OxiewKyQ3sbD6d8aiTSg7/6NrAzjjyiEVXHehYdtNAk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-kp0AxNIulTc6OxSVszVbLtxnQtYXAvRGANkwav/CewY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
   <meta charset="UTF-8" />
   <script src="pdf.min.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -4849,7 +4849,7 @@ if(isAdmin())updateAdminAlerts(false);
 toast("처리하지 못했어요: "+(err.message||""));
 }
 }
-const CHAT_ROLES=["reader","idea_provider","pre_reporter","reporter","admin"];
+const CHAT_ROLES=["reader","idea_provider","pre_reporter","pending_reporter","pre_passed","reporter","admin"];
 let chatTabName="threads";
 let chatRows=[];
 let chatActive=null;
