@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-HMZJ6krk/fwGovjzKS8lp76B5+UNQ1IxpQjLK1GN1OA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-nwSbPbR26BJEn/rjprze36d+3RMWVA56iNISUfbVkFI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
   <meta charset="UTF-8" />
   <script src="pdf.min.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -5295,6 +5295,7 @@ function openChatRoom(row){
 if(!row||!row.thread_id)return;
 chatActive=row;
 chatMsgRows=[];
+chatMsgSig="";
 const dmInviteBtn=document.getElementById("chatGroupInviteBtn");
 if(dmInviteBtn)dmInviteBtn.style.display="none";
 closeGroupInvite();
@@ -5337,7 +5338,11 @@ try{
 const rows=await api("chat_messages?select=id,sender_id,body,created_at,attachment_path,attachment_name,attachment_mime,attachment_size&thread_id=eq."+encodeURIComponent(threadId)+"&order=created_at.asc");
 if(!chatActive||chatActive.thread_id!==threadId)return;
 chatMsgRows=rows||[];
+const sig=chatMsgRows.map(r=>r.id).join("|");
+if(sig!==chatMsgSig){
+chatMsgSig=sig;
 renderChatMessages(scroll);
+}
 markChatRead(threadId);
 loadChatPeerRead(threadId);
 }catch(err){
@@ -5609,6 +5614,7 @@ function openGroupRoom(row){
 if(!row||!row.chat_id)return;
 chatActive=Object.assign({kind:"group"},row);
 chatMsgRows=[];
+chatMsgSig="";
 ["chatThreadsPanel","chatRequestsPanel","chatSearchPanel"].forEach(id=>{
 const el=document.getElementById(id);
 if(el)el.style.display="none";
@@ -5655,7 +5661,12 @@ chatActive.member_count=members.length;
 const mine=members.find(m=>m.user_id===(session&&session.user_id));
 if(mine)chatActive.is_owner=!!mine.is_owner;
 }
+const sig=chatMsgRows.map(r=>r.id+":"+(r.unread_count||0)).join("|")
++"#"+((chatActive.members||[]).map(m=>m.username).join(","));
+if(sig!==chatMsgSig){
+chatMsgSig=sig;
 renderGroupMessages(scroll);
+}
 updateGroupRoomHead();
 markGroupRead(chatId);
 }catch(err){
@@ -5813,6 +5824,7 @@ zip:"application/zip"
 };
 const CHAT_ATTACH_IMAGE={jpg:1,jpeg:1,png:1,webp:1,gif:1};
 let chatAttachPending=null;
+let chatMsgSig="";
 const chatSignedCache=new Map();
 function chatAttachExt(name){
 const m=String(name||"").toLowerCase().match(/\.([a-z0-9]{1,6})$/);
