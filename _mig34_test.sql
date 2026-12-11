@@ -274,6 +274,7 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub',v_b,'role','authenticated')::text, true);
   perform pg_temp.log('T1 예비합격자 회원 채팅 자격 true', public.is_chat_member(), '');
   update public.profiles set blocked = true where id = v_a;
+  perform set_config('request.jwt.claims', json_build_object('sub',v_a,'role','authenticated')::text, true);
   perform pg_temp.log('T1 서류대기라도 차단이면 false', not public.is_chat_member(), '');
   update public.profiles set blocked = false where id = v_a;
 
