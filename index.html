@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-LY7FczyW6ogwfrT/PTOYL9y2VX+lGLsao1bRfHcE+gg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-zAQqYU2zR3UWDdjCr7AxfGUA/4nePUg9KlJS3OUQXuk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
   <meta charset="UTF-8" />
   <script src="pdf.min.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -6047,6 +6047,7 @@ chatSignedUrl(path,img?"":name).then(url=>{
 if(img){
 const im=el.querySelector("img");
 if(im){
+im.onerror=()=>{el.classList.add("chat-att-failed");};
 if(im.getAttribute("src")!==url)im.src=url;
 if(pinBottom){
 im.onload=()=>{root.scrollTop=root.scrollHeight;};
