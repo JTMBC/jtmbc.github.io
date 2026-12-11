@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-nwSbPbR26BJEn/rjprze36d+3RMWVA56iNISUfbVkFI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-LY7FczyW6ogwfrT/PTOYL9y2VX+lGLsao1bRfHcE+gg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
   <meta charset="UTF-8" />
   <script src="pdf.min.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -5337,11 +5337,12 @@ const threadId=chatActive.thread_id;
 try{
 const rows=await api("chat_messages?select=id,sender_id,body,created_at,attachment_path,attachment_name,attachment_mime,attachment_size&thread_id=eq."+encodeURIComponent(threadId)+"&order=created_at.asc");
 if(!chatActive||chatActive.thread_id!==threadId)return;
+const prevLen=chatMsgRows.length;
 chatMsgRows=rows||[];
 const sig=chatMsgRows.map(r=>r.id).join("|");
 if(sig!==chatMsgSig){
 chatMsgSig=sig;
-renderChatMessages(scroll);
+renderChatMessages(scroll,chatMsgRows.length>prevLen);
 }
 markChatRead(threadId);
 loadChatPeerRead(threadId);
@@ -5350,7 +5351,7 @@ const msgs=document.getElementById("chatMsgs");
 if(msgs)msgs.innerHTML='<div class="chat-empty" style="border:none;">메시지를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</div>';
 }
 }
-function renderChatMessages(scroll){
+function renderChatMessages(scroll,forceBottom){
 const box=document.getElementById("chatMsgs");
 if(!box)return;
 const uid=session&&session.user_id;
@@ -5378,8 +5379,9 @@ el.innerHTML='<div class="chat-bubble'+(attHtml?" chat-bubble-att":"")+'">'
 box.appendChild(el);
 });
 fillChatAttachMedia(box);
-if(scroll!==false||nearBottom)box.scrollTop=box.scrollHeight;
+if(scroll!==false||nearBottom||forceBottom)box.scrollTop=box.scrollHeight;
 else box.scrollTop=prevTop;
+fillChatAttachMedia(box,scroll!==false||nearBottom||forceBottom);
 }
 function chatReadMark(m){
 const readAt=chatPeerReadAt?new Date(chatPeerReadAt).getTime():NaN;
@@ -5654,6 +5656,7 @@ api("rpc/jtmbc_group_messages",{method:"POST",body:JSON.stringify({p_chat:chatId
 api("rpc/jtmbc_group_members",{method:"POST",body:JSON.stringify({p_chat:chatId})}).catch(()=>null)
 ]);
 if(!chatActive||chatActive.chat_id!==chatId)return;
+const prevLenG=chatMsgRows.length;
 chatMsgRows=rows||[];
 if(Array.isArray(members)&&members.length){
 chatActive.members=members;
@@ -5665,7 +5668,7 @@ const sig=chatMsgRows.map(r=>r.id+":"+(r.unread_count||0)).join("|")
 +"#"+((chatActive.members||[]).map(m=>m.username).join(","));
 if(sig!==chatMsgSig){
 chatMsgSig=sig;
-renderGroupMessages(scroll);
+renderGroupMessages(scroll,chatMsgRows.length>prevLenG);
 }
 updateGroupRoomHead();
 markGroupRead(chatId);
@@ -5675,7 +5678,7 @@ if(msgs)msgs.innerHTML='<div class="chat-empty" style="border:none;">'
 +escapeHtml("메시지를 불러오지 못했어요: "+(err.message||"잠시 뒤 다시 시도해 주세요."))+"</div>";
 }
 }
-function renderGroupMessages(scroll){
+function renderGroupMessages(scroll,forceBottom){
 const box=document.getElementById("chatMsgs");
 if(!box)return;
 const uid=session&&session.user_id;
@@ -5709,8 +5712,9 @@ el.innerHTML=who+meTag+'<div class="chat-bubble'+(attHtml?" chat-bubble-att":"")
 box.appendChild(el);
 });
 fillChatAttachMedia(box);
-if(scroll!==false||nearBottom)box.scrollTop=box.scrollHeight;
+if(scroll!==false||nearBottom||forceBottom)box.scrollTop=box.scrollHeight;
 else box.scrollTop=prevTop;
+fillChatAttachMedia(box,scroll!==false||nearBottom||forceBottom);
 }
 async function markGroupRead(chatId){
 const lastId=chatMsgRows.length?chatMsgRows[chatMsgRows.length-1].id:null;
@@ -6033,7 +6037,7 @@ return'<a class="chat-file-card" href="#" data-att-path="'+escapeHtml(m.attachme
 +'<span class="chat-file-txt"><b>'+escapeHtml(name)+'</b><span>'+size+'</span></span>'
 +'<span class="chat-file-get">다운로드</span></a>';
 }
-function fillChatAttachMedia(root){
+function fillChatAttachMedia(root,pinBottom){
 if(!root)return;
 root.querySelectorAll("[data-att-path]").forEach(el=>{
 const path=el.getAttribute("data-att-path");
@@ -6042,7 +6046,12 @@ const img=el.getAttribute("data-att-kind")==="image";
 chatSignedUrl(path,img?"":name).then(url=>{
 if(img){
 const im=el.querySelector("img");
-if(im&&im.getAttribute("src")!==url)im.src=url;
+if(im){
+if(im.getAttribute("src")!==url)im.src=url;
+if(pinBottom){
+im.onload=()=>{root.scrollTop=root.scrollHeight;};
+}
+}
 }else if(el.getAttribute("href")!==url){
 el.setAttribute("href",url);
 }
