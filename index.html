@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-I0w/kvBWfqTMHGpCSSdM6dubFcaZaGTPCvlh/SL313Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-6Q8/6XgEikSY+Xo0LAzhdPuj4NYn+t9GnJsfxJoWu5c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
   <meta charset="UTF-8" />
   <script src="pdf.min.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -3791,14 +3791,15 @@ if(btn)btn.style.display="none";
 return;
 }
 const openable=appealRows.filter(r=>r.can_appeal);
-const pending=appealRows.filter(r=>r.appeal_status==="pending").length;
-const parts=["신고 처리 내역 "+appealRows.length+"건"];
-if(pending>0)parts.push("검토 중 "+pending+"건");
-if(openable.length>0)parts.push("이의신청 가능 "+openable.length+"건");
-summary.textContent=parts.join(" · ");
+summary.innerHTML=appealRows.slice(0,3).map(r=>{
+const st=r.appeal_status?appealStatusLabel(r.appeal_status):"이의신청 전";
+const note=r.appeal_admin_note?" — "+escapeHtml(r.appeal_admin_note):"";
+return'<div class="appeal-box-line">· ['+escapeHtml(appealTargetLabel(r.target_type))+"] "
++escapeHtml(r.report_reason||"신고")+" · <b>"+escapeHtml(st)+"</b>"+note+"</div>";
+}).join("");
 if(btn){
-btn.style.display=openable.length>0?"block":"none";
-btn.textContent="📩 이의신청 하기";
+btn.style.display="block";
+btn.textContent=openable.length>0?"📩 이의신청 하기":"📩 이의신청 내역 보기";
 }
 }
 function renderAppealReports(){
@@ -3856,8 +3857,7 @@ if(!appealCanUse()){toast("로그인한 회원만 이의신청을 할 수 있습
 const modal=document.getElementById("appealModal");
 if(modal)modal.classList.add("open");
 const intro=document.getElementById("appealIntro");
-if(intro)intro.textContent="신고 처리된 내역 중 하나를 고르고, 이의신청 사유를 적어 주세요. 관리자가 확인한 뒤 차단 해제 여부를 결정합니다. 신고자 정보는 공개되지 않습니다.";
-document.getElementById("appealReportList").innerHTML='<div class="admin-empty">불러오는 중…</div>';
+if(intro)intro.textContent="신고 처리된 내역 중 하나를 고르고, 이의신청 사유를 적어 주세요. 관리자가 확인한 뒤 차단 해제 여부를 결정합니다. 신고자 정보는 공개되지 않습니다.";document.getElementById("appealReportList").innerHTML='<div class="admin-empty">불러오는 중…</div>';
 const err=document.getElementById("appealError");
 if(err){err.textContent="";err.classList.remove("show");}
 const reason=document.getElementById("appealReason");
@@ -3866,6 +3866,12 @@ const cnt=document.getElementById("appealReasonCount");
 if(cnt)cnt.textContent="0 / 1000";
 await loadAppealBox(true);
 renderAppealReports();
+const hasOpen=appealRows.some(r=>r.can_appeal);
+const reasonField=document.getElementById("appealReason");
+const submitBtn=document.getElementById("appealSubmitBtn");
+if(reasonField&&reasonField.closest(".field"))reasonField.closest(".field").style.display=hasOpen?"":"none";
+if(submitBtn)submitBtn.style.display=hasOpen?"":"none";
+if(!hasOpen&&intro)intro.textContent="지금은 새로 이의신청할 수 있는 신고 처리 내역이 없습니다. 아래 내 이의신청 내역에서 지난 결과를 확인할 수 있습니다.";
 await renderAppealHistory();
 }
 function closeAppeal(){
