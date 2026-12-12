@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-HiVZ6L6C7mmNJebs1chi0nt6ST2FN6ySA6tiRybimKw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-SAZYgu2ZYX7u7jAc1JV0odBl6tENN6gHN2VYllhGLLk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
   <meta charset="UTF-8" />
   <script src="pdf.min.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -6447,7 +6447,7 @@ const chips=(m.is_owner?'<span class="gm-chip owner">👑 방장</span>':"")
 return'<div class="gm-row'+(isMe?" me":"")+'">'
 +'<span class="gm-ava" aria-hidden="true">'+escapeHtml(initial)+"</span>"
 +'<div class="gm-who">'
-+'<div class="gm-name">'+escapeHtml(name)+chips+"</div>"
++'<div class="gm-name"><span class="gm-realname">'+escapeHtml(name)+"</span>"+chips+"</div>"
 +'<div class="gm-sub">'
 +'<span class="gm-at">@'+escapeHtml(m.username||"")+"</span>"
 +'<span class="role-badge role-'+escapeHtml(roleCls)+'">'+escapeHtml(roleLabel(role))+"</span>"
