@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-6Q8/6XgEikSY+Xo0LAzhdPuj4NYn+t9GnJsfxJoWu5c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-8l49sa3ewbw+5eaHKSSXvdDcB/gPsPS2NhNf8PJ+d+s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
   <meta charset="UTF-8" />
   <script src="pdf.min.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -3786,8 +3786,12 @@ appealRowsAt=Date.now();
 }catch(_){return;}
 box.style.display="flex";
 if(appealRows.length===0){
-summary.innerHTML="신고 처리된 내역이 없어 이의신청을 할 수 없습니다.";
+if(me&&me.blocked){
+summary.textContent="신고 처리된 내역이 없어 이의신청을 할 수 없습니다. 관리자에게 문의해 주세요.";
 if(btn)btn.style.display="none";
+}else{
+box.style.display="none";
+}
 return;
 }
 const openable=appealRows.filter(r=>r.can_appeal);
