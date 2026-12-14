@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>UI check</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #d9d9d9; }
+  iframe { display: block; width: 381px; height: 844px; border: 0; background: #fff; }
+</style>
+</head>
+<body>
+<iframe id="frame381" src="/"></iframe>
+<script>
+  document.getElementById("frame381").addEventListener("load", function () {
+    var d = this.contentDocument;
+    var btn = d.getElementById("signupBtn");
+    if (btn) btn.click();
+  });
+</script>
+</body>
+</html>
