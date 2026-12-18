@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JTMBC 48 UI check (temporary)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  #frame { border: 0; display: block; background: #ffffff; }
+</style>
+</head>
+<body>
+<iframe id="frame" title="JTMBC UI check frame"></iframe>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var w = Math.max(320, Math.min(1600, parseInt(q.get("w") || "1280", 10) || 1280));
+    var h = Math.max(480, Math.min(1400, parseInt(q.get("h") || "900", 10) || 900));
+    var f = document.getElementById("frame");
+    f.style.width = w + "px";
+    f.style.height = h + "px";
+    f.src = "./index.html?ui=48";
+  })();
+</script>
+</body>
+</html>
