@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-tOxEef9uReD1gFxb3At54jItXpL9obLOYnYcJpd4DFI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com; media-src 'self' blob: https:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-EezvX3n4em2/SNaaCqajGG5Lej9WXdhHFiNI6uhlZ4U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com; media-src 'self' blob: https:; form-action 'self'" />
   <meta charset="UTF-8" />
   <script src="../pdf.min.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -857,7 +857,9 @@ try{data=text?JSON.parse(text):null;}catch(_){data=null;}
 if(!res.ok)throw new Error((data&&(data.message||data.error))||("파일 주소 발급 실패 ("+res.status+")"));
 let u=data&&(data.signedURL||data.signedUrl);
 if(!u)throw new Error("파일 주소를 받지 못했어요.");
-if(u.charAt(0)==="/")u=SUPABASE_URL+u;
+if(u.charAt(0)==="/"){
+u=(u.indexOf("/storage/v1/")===0)?(SUPABASE_URL+u):(SUPABASE_URL+"/storage/v1"+u);
+}
 return u;
 }
 function parseYouTubeId(urlStr){
