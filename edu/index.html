@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-EezvX3n4em2/SNaaCqajGG5Lej9WXdhHFiNI6uhlZ4U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com; media-src 'self' blob: https:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-SGH5VTg2Rhc50c1HcJXrGH/QhZVJCXzDQddkHVgr7KE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com; media-src 'self' blob: https:; form-action 'self'" />
   <meta charset="UTF-8" />
   <script src="../pdf.min.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -546,7 +546,7 @@ loadingItems=true;
 itemsError="";
 renderList();
 try{
-const rows=await api("edu_items?select=id,title,description,item_type,subject,school,grade,is_free_preview,file_name,mime_type,file_size,author_id,created_at,updated_at&order=created_at.desc");
+const rows=await api("edu_items?select=id,title,description,item_type,subject,school,grade,is_free_preview,storage_path,file_name,mime_type,file_size,author_id,created_at,updated_at&order=created_at.desc");
 items=rows||[];
 }catch(err){
 itemsError=err.message||"자료를 불러오지 못했어요.";
