@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-TllpyAJ61Sw9e5YN8Im3hCNYhBAQCX/+4HS17UGYu/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-nMzt53xDnT/0+7yckXmqD/UUlreHw6Q7XvQ8egm07RA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://pknxgyzbzjvauuotiict.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'" />
   <meta charset="UTF-8" />
   <script src="pdf.min.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -1245,6 +1245,8 @@
                 <option value="문화·연예">문화·연예</option>
                 <option value="스포츠">스포츠</option>
                 <option value="교육">교육</option>
+                <option value="건강">건강</option>
+                <option value="이번주의 뉴스">이번주의 뉴스</option>
               </select>
             </div>
             <div class="field">
@@ -1349,7 +1351,7 @@ const SESSION_KEY="jtmbc_session_v2";
 const LIKED_PREFIX="jtmbc_liked_";
 const CLIKED_PREFIX="jtmbc_cliked_";
 const VIEWED_PREFIX="jtmbc_viewed_";
-const CATEGORIES=["전체","속보","신문 지면","정치","경제","사회","문화·연예","스포츠","교육"];
+const CATEGORIES=["전체","속보","신문 지면","정치","경제","사회","문화·연예","스포츠","교육","건강","이번주의 뉴스"];
 const safeLocal={
 get(k){try{return window.localStorage.getItem(k);}catch(_){return null;}},
 set(k,v){try{window.localStorage.setItem(k,v);}catch(_){}},
